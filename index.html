@@ -1,2503 +1,1826 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Aurora-Angel - Modern UI</title>
-
-    <!-- 嵌入 style.css -->
-    <style>
-        /* 现代CSS重置和基础样式 */
-        :root {
-            --primary-color: #00f7ff;
-            --primary-color-rgb: 0, 247, 255;
-            --secondary-color: #00ff9d;
-            --secondary-color-rgb: 0, 255, 157;
-            --danger-color: #ff3232;
-            --danger-color-rgb: 255, 50, 50;
-            --warning-color: #ffd700;
-            --warning-color-rgb: 255, 215, 0;
-            --success-color: #00ff88;
-            --success-color-rgb: 0, 255, 136;
-
-            --bg-color: #0a1a2f;
-            --panel-bg: rgba(10, 26, 47, 0.85);
-            --panel-border: 1px solid var(--primary-color);
-            --panel-shadow: 0 8px 32px rgba(var(--primary-color-rgb), 0.15);
-            --text-color: var(--primary-color);
-
-            --border-radius: 12px;
-            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            --backdrop-blur: blur(12px);
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Segoe UI', 'SF Pro Display', -apple-system, BlinkMacSystemFont, sans-serif;
-            background: var(--bg-color);
-            color: var(--text-color);
-            min-height: 100vh;
-            overflow-x: hidden;
-            line-height: 1.6;
-            transition: var(--transition);
-            background-image: var(--custom-bg, none);
-            background-size: cover;
-            background-position: center;
-            background-attachment: fixed;
-        }
-
-        /* 滚动条样式 */
-        ::-webkit-scrollbar {
-            width: 8px;
-        }
-
-        ::-webkit-scrollbar-track {
-            background: rgba(var(--primary-color-rgb), 0.1);
-            border-radius: 4px;
-        }
-
-        ::-webkit-scrollbar-thumb {
-            background: var(--primary-color);
-            border-radius: 4px;
-        }
-
-        ::-webkit-scrollbar-thumb:hover {
-            background: var(--secondary-color);
-        }
-
-        /* 粒子背景 */
-        #particles {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            z-index: -1;
-            pointer-events: none;
-        }
-
-        /* 登录界面 */
-        .login-container {
-            position: relative;
-            width: 90%;
-            max-width: 440px;
-            margin: 10vh auto;
-            padding: 3rem 2.5rem;
-            background: var(--panel-bg);
-            backdrop-filter: var(--backdrop-blur);
-            border: var(--panel-border);
-            border-radius: var(--border-radius);
-            box-shadow: var(--panel-shadow);
-            z-index: 10;
-        }
-
-        .hologram-line {
-            position: absolute;
-            top: 0;
-            left: 20%;
-            width: 60%;
-            height: 2px;
-            background: linear-gradient(90deg,
-                transparent, var(--primary-color), transparent);
-            animation: scan 3s infinite linear;
-        }
-
-        .login-title {
-            text-align: center;
-            margin-bottom: 2rem;
-            font-size: 2.5rem;
-            font-weight: 300;
-            letter-spacing: 2px;
-            text-shadow: 0 0 20px rgba(var(--primary-color-rgb), 0.5);
-        }
-
-        .input-field {
-            margin-bottom: 1.5rem;
-        }
-
-        .input-field label {
-            display: block;
-            margin-bottom: 0.5rem;
-            font-size: 0.9rem;
-            opacity: 0.8;
-        }
-
-        .neon-input {
-            width: 100%;
-            padding: 1rem 1.2rem;
-            background: rgba(0, 0, 0, 0.3);
-            border: 1px solid rgba(var(--primary-color-rgb), 0.3);
-            border-radius: 8px;
-            color: var(--text-color);
-            font-size: 1rem;
-            transition: var(--transition);
-            backdrop-filter: blur(10px);
-        }
-
-        .neon-input:focus {
-            outline: none;
-            border-color: var(--primary-color);
-            box-shadow: 0 0 20px rgba(var(--primary-color-rgb), 0.2);
-            background: rgba(0, 0, 0, 0.5);
-        }
-
-        .cyber-button {
-            width: 100%;
-            padding: 1.2rem;
-            background: linear-gradient(135deg,
-                rgba(var(--primary-color-rgb), 0.1),
-                rgba(var(--secondary-color-rgb), 0.1));
-            border: 2px solid var(--primary-color);
-            border-radius: 8px;
-            color: var(--text-color);
-            font-size: 1.1rem;
-            font-weight: 600;
-            letter-spacing: 1px;
-            cursor: pointer;
-            transition: var(--transition);
-            position: relative;
-            overflow: hidden;
-        }
-
-        .cyber-button::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: -100%;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(90deg,
-                transparent,
-                rgba(var(--primary-color-rgb), 0.2),
-                transparent);
-            transition: left 0.5s;
-        }
-
-        .cyber-button:hover::before {
-            left: 100%;
-        }
-
-        .cyber-button:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 25px rgba(var(--primary-color-rgb), 0.3);
-            border-color: var(--secondary-color);
-        }
-
-        /* 主界面 */
-        .main-ui {
-            display: none;
-            position: relative;
-            min-height: 100vh;
-            padding: 1rem;
-            max-width: 1400px;
-            margin: 0 auto;
-        }
-
-        .status-bar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 1rem 1.5rem;
-            background: var(--panel-bg);
-            backdrop-filter: var(--backdrop-blur);
-            border: var(--panel-border);
-            border-radius: var(--border-radius);
-            margin-bottom: 2rem;
-            box-shadow: var(--panel-shadow);
-            flex-wrap: wrap;
-            gap: 1rem;
-        }
-
-        .system-info {
-            display: flex;
-            gap: 2rem;
-            flex-wrap: wrap;
-            font-size: 0.9rem;
-        }
-
-        .system-info span {
-            opacity: 0.9;
-        }
-
-        .nav-buttons {
-            display: flex;
-            gap: 0.5rem;
-            flex-wrap: wrap;
-        }
-
-        .nav-button {
-            padding: 0.8rem 1.5rem;
-            background: rgba(0, 0, 0, 0.3);
-            border: 1px solid rgba(var(--primary-color-rgb), 0.2);
-            border-radius: 8px;
-            color: var(--text-color);
-            cursor: pointer;
-            transition: var(--transition);
-            font-size: 0.9rem;
-            backdrop-filter: blur(10px);
-        }
-
-        .nav-button.active,
-        .nav-button:hover {
-            background: rgba(var(--primary-color-rgb), 0.1);
-            border-color: var(--primary-color);
-            box-shadow: 0 0 15px rgba(var(--primary-color-rgb), 0.2);
-            transform: translateY(-1px);
-        }
-
-        /* 页面内容 */
-        .page-content {
-            position: relative;
-        }
-
-        .page-section {
-            display: none;
-            padding: 2rem;
-            background: var(--panel-bg);
-            backdrop-filter: var(--backdrop-blur);
-            border: var(--panel-border);
-            border-radius: var(--border-radius);
-            box-shadow: var(--panel-shadow);
-            min-height: 600px;
-        }
-
-        .page-section.active {
-            display: block;
-            animation: fadeIn 0.5s ease-out;
-        }
-
-        .section-title {
-            position: relative;
-            padding-bottom: 1rem;
-            margin-bottom: 2rem;
-            font-size: 1.8rem;
-            font-weight: 300;
-            border-bottom: 1px solid rgba(var(--primary-color-rgb), 0.2);
-        }
-
-        .section-title::after {
-            content: '';
-            position: absolute;
-            bottom: -1px;
-            left: 0;
-            width: 100px;
-            height: 2px;
-            background: var(--primary-color);
-        }
-
-        /* 主页样式 */
-        .home-clock {
-            text-align: center;
-            margin: 3rem 0;
-            padding: 2rem;
-        }
-
-        .clock-time {
-            font-size: 5rem;
-            font-weight: 200;
-            margin-bottom: 0.5rem;
-            text-shadow: 0 0 30px rgba(var(--primary-color-rgb), 0.6);
-            letter-spacing: 3px;
-            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-
-        .clock-date {
-            font-size: 1.4rem;
-            margin-bottom: 1.5rem;
-            opacity: 0.8;
-        }
-
-        .greeting {
-            font-size: 1.8rem;
-            text-shadow: 0 0 10px rgba(var(--primary-color-rgb), 0.4);
-        }
-
-        .system-status {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 1.5rem;
-            margin-top: 3rem;
-        }
-
-        .status-item {
-            padding: 1.5rem;
-            background: rgba(0, 0, 0, 0.3);
-            border: 1px solid rgba(var(--primary-color-rgb), 0.2);
-            border-radius: var(--border-radius);
-            text-align: center;
-            transition: var(--transition);
-            backdrop-filter: blur(10px);
-        }
-
-        .status-item:hover {
-            transform: translateY(-5px);
-            border-color: var(--primary-color);
-            box-shadow: 0 10px 30px rgba(var(--primary-color-rgb), 0.1);
-        }
-
-        .status-label {
-            font-size: 0.9rem;
-            opacity: 0.8;
-            margin-bottom: 0.5rem;
-        }
-
-        .status-value {
-            font-size: 1.5rem;
-            font-weight: 600;
-            margin: 0.5rem 0;
-        }
-
-        .status-value.online {
-            color: var(--success-color);
-        }
-
-        .status-value.offline {
-            color: var(--danger-color);
-            opacity: 0.6;
-        }
-
-        .status-desc {
-            font-size: 0.8rem;
-            opacity: 0.7;
-        }
-
-        /* 功能库样式 */
-        .icon-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-            gap: 1.5rem;
-            margin-bottom: 2rem;
-        }
-
-        .icon-item {
-            padding: 1.5rem 1rem;
-            background: rgba(0, 0, 0, 0.3);
-            border: 1px solid rgba(var(--primary-color-rgb), 0.2);
-            border-radius: var(--border-radius);
-            text-align: center;
-            cursor: pointer;
-            transition: var(--transition);
-            backdrop-filter: blur(10px);
-            min-height: 140px;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-        }
-
-        .icon-item:hover {
-            transform: translateY(-8px) scale(1.02);
-            border-color: var(--primary-color);
-            box-shadow: 0 15px 35px rgba(var(--primary-color-rgb), 0.15);
-        }
-
-        .hologram-icon {
-            width: 50px;
-            height: 50px;
-            margin-bottom: 1rem;
-            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
-            border-radius: 50%;
-            position: relative;
-            overflow: hidden;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .hologram-icon::before {
-            content: '';
-            position: absolute;
-            width: 100%;
-            height: 2px;
-            background: rgba(255, 255, 255, 0.8);
-            animation: pulse 2s infinite;
-        }
-
-        .hologram-icon::after {
-            content: '';
-            position: absolute;
-            width: 2px;
-            height: 100%;
-            background: rgba(255, 255, 255, 0.8);
-            animation: pulse 2s infinite 1s;
-        }
-
-        .github-section {
-            text-align: center;
-            padding: 2rem;
-            background: rgba(0, 0, 0, 0.2);
-            border-radius: var(--border-radius);
-            border: 1px solid rgba(var(--primary-color-rgb), 0.1);
-        }
-
-        .github-link {
-            color: var(--secondary-color);
-            text-decoration: none;
-            border-bottom: 1px dashed var(--secondary-color);
-            transition: var(--transition);
-            font-weight: 500;
-        }
-
-        .github-link:hover {
-            color: #ffffff;
-            border-bottom: 1px solid #ffffff;
-        }
-
-        /* 日志样式 */
-        .log-tabs {
-            display: flex;
-            margin-bottom: 1.5rem;
-            border-bottom: 1px solid rgba(var(--primary-color-rgb), 0.2);
-        }
-
-        .log-tab {
-            padding: 1rem 2rem;
-            background: rgba(0, 0, 0, 0.2);
-            border: 1px solid rgba(var(--primary-color-rgb), 0.2);
-            border-bottom: none;
-            border-radius: 8px 8px 0 0;
-            margin-right: 0.5rem;
-            cursor: pointer;
-            transition: var(--transition);
-            font-size: 0.9rem;
-        }
-
-        .log-tab.active {
-            background: rgba(var(--primary-color-rgb), 0.1);
-            border-color: var(--primary-color);
-            color: var(--primary-color);
-        }
-
-        .log-content {
-             /* 确保内容区有适当的样式 */
-            display: flex;
-            flex-direction: column;
-            min-height: 300px;
-        }
-
-        .log-input-container {
-            display: flex;
-            gap: 1rem;
-            margin-bottom: 2rem;
-        }
-
-        .log-input {
-            flex: 1;
-            padding: 1rem;
-            background: rgba(0, 0, 0, 0.3);
-            border: 1px solid rgba(var(--primary-color-rgb), 0.2);
-            border-radius: 8px;
-            color: var(--text-color);
-            transition: var(--transition);
-            backdrop-filter: blur(10px);
-        }
-
-        .log-input:focus {
-            border-color: var(--primary-color);
-            outline: none;
-            box-shadow: 0 0 15px rgba(var(--primary-color-rgb), 0.2);
-        }
-
-        .log-list {
-            max-height: 500px;
-            overflow-y: auto;
-            padding-right: 0.5rem;
-        }
-
-        .log-entry {
-            background: rgba(0, 0, 0, 0.2);
-            border: 1px solid rgba(var(--primary-color-rgb), 0.2);
-            padding: 1.5rem;
-            margin-bottom: 1rem;
-            border-radius: var(--border-radius);
-            position: relative;
-            transition: var(--transition);
-            backdrop-filter: blur(10px);
-        }
-
-        .log-entry:hover {
-            background: rgba(var(--primary-color-rgb), 0.05);
-            border-color: var(--primary-color);
-            transform: translateX(5px);
-        }
-
-        .log-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 0.8rem;
-            padding-bottom: 0.8rem;
-            border-bottom: 1px dashed rgba(var(--primary-color-rgb), 0.2);
-        }
-
-        .log-time {
-            font-size: 0.8rem;
-            opacity: 0.7;
-        }
-
-        .delete-log {
-            position: absolute;
-            top: 1rem;
-            right: 1rem;
-            background: rgba(var(--danger-color-rgb), 0.2);
-            border: 1px solid var(--danger-color);
-            color: var(--danger-color);
-            width: 24px;
-            height: 24px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            transition: var(--transition);
-            font-size: 0.8rem;
-        }
-
-        .delete-log:hover {
-            background: rgba(var(--danger-color-rgb), 0.4);
-            transform: scale(1.1);
-        }
-
-        /* 设置页面样式 */
-        .settings-grid {
-            display: grid;
-            gap: 2rem;
-        }
-
-        .setting-card {
-            padding: 2rem;
-            background: rgba(0, 0, 0, 0.2);
-            border: 1px solid rgba(var(--primary-color-rgb), 0.2);
-            border-radius: var(--border-radius);
-            backdrop-filter: blur(10px);
-        }
-
-        .setting-card h4 {
-            margin-bottom: 1.5rem;
-            color: var(--secondary-color);
-            font-weight: 500;
-        }
-
-        .theme-selector,
-        .background-selector,
-        .language-selector {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 1.5rem;
-        }
-
-        .theme-option,
-        .background-option,
-        .lang-option {
-            padding: 1.5rem;
-            border: 2px solid rgba(var(--primary-color-rgb), 0.3);
-            border-radius: var(--border-radius);
-            cursor: pointer;
-            transition: var(--transition);
-            text-align: center;
-            backdrop-filter: blur(10px);
-        }
-
-        .theme-option:hover,
-        .background-option:hover,
-        .lang-option:hover {
-            transform: translateY(-5px);
-            border-color: var(--primary-color);
-            box-shadow: 0 10px 25px rgba(var(--primary-color-rgb), 0.15);
-        }
-
-        .theme-option.active,
-        .background-option.active,
-        .lang-option.active {
-            border: 2px solid var(--primary-color);
-            background: rgba(var(--primary-color-rgb), 0.1);
-            box-shadow: 0 0 20px rgba(var(--primary-color-rgb), 0.2);
-        }
-
-        .theme-preview,
-        .background-preview,
-        .lang-preview {
-            width: 100%;
-            height: 100px;
-            border-radius: 8px;
-            margin-bottom: 1rem;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            overflow: hidden;
-            position: relative;
-        }
-
-        .theme-label,
-        .lang-label {
-            font-size: 1.5rem;
-            font-weight: 600;
-        }
-
-        /* 功能配置样式 */
-        .feature-config {
-            margin-top: 2rem;
-        }
-
-        .feature-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 1.5rem;
-            cursor: pointer;
-            padding: 1rem;
-            background: rgba(0, 0, 0, 0.3);
-            border-radius: 8px;
-            transition: var(--transition);
-        }
-
-        .feature-header:hover {
-            background: rgba(var(--primary-color-rgb), 0.1);
-        }
-
-        .feature-header h4 {
-            margin: 0;
-            color: var(--secondary-color);
-        }
-
-        .toggle-icon {
-            transition: var(--transition);
-        }
-
-        .feature-config-content.collapsed {
-            display: none;
-        }
-
-        .feature-item {
-            display: grid;
-            grid-template-columns: 1fr 2fr;
-            gap: 1rem;
-            margin-bottom: 1.5rem;
-            padding-bottom: 1.5rem;
-            border-bottom: 1px dashed rgba(var(--primary-color-rgb), 0.2);
-        }
-
-        .feature-item label {
-            color: var(--secondary-color);
-            font-size: 0.9rem;
-            align-self: center;
-        }
-
-        .feature-input {
-            padding: 0.8rem;
-            background: rgba(0, 0, 0, 0.3);
-            border: 1px solid rgba(var(--primary-color-rgb), 0.2);
-            border-radius: 6px;
-            color: var(--text-color);
-            transition: var(--transition);
-        }
-
-        .feature-input:focus {
-            border-color: var(--secondary-color);
-            outline: none;
-            box-shadow: 0 0 10px rgba(var(--secondary-color-rgb), 0.2);
-        }
-
-        .feature-actions {
-            display: flex;
-            justify-content: flex-end;
-            gap: 1rem;
-            margin-top: 1.5rem;
-        }
-
-        .save-config,
-        .reset-config {
-            padding: 0.8rem 1.5rem;
-            border: 1px solid;
-            border-radius: 6px;
-            cursor: pointer;
-            transition: var(--transition);
-            font-weight: 500;
-        }
-
-        .save-config {
-            background: rgba(var(--secondary-color-rgb), 0.1);
-            border-color: var(--secondary-color);
-            color: var(--text-color);
-        }
-
-        .save-config:hover {
-            background: rgba(var(--secondary-color-rgb), 0.3);
-            box-shadow: 0 0 15px rgba(var(--secondary-color-rgb), 0.2);
-        }
-
-        .reset-config {
-            background: rgba(var(--danger-color-rgb), 0.1);
-            border-color: var(--danger-color);
-            color: var(--text-color);
-        }
-
-        .reset-config:hover {
-            background: rgba(var(--danger-color-rgb), 0.3);
-            box-shadow: 0 0 15px rgba(var(--danger-color-rgb), 0.2);
-        }
-
-        .feature-warning {
-            color: var(--danger-color);
-            font-size: 0.8rem;
-            margin-top: 0.5rem;
-            display: none;
-            grid-column: 1 / -1;
-        }
-
-        /* 动画 */
-        @keyframes scan {
-            0% { transform: translateY(-50px); }
-            100% { transform: translateY(400px); }
-        }
-
-        @keyframes pulse {
-            0%, 100% { opacity: 0.2; }
-            50% { opacity: 1; }
-        }
-
-        @keyframes fadeIn {
-            from {
-                opacity: 0;
-                transform: translateY(20px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        /* 响应式设计 */
-        @media (max-width: 768px) {
-            .status-bar {
-                flex-direction: column;
-                align-items: flex-start;
-            }
-
-            .system-info {
-                gap: 1rem;
-            }
-
-            .nav-buttons {
-                width: 100%;
-                justify-content: center;
-            }
-
-            .clock-time {
-                font-size: 3rem;
-            }
-
-            .theme-selector,
-            .background-selector,
-            .language-selector {
-                grid-template-columns: 1fr;
-            }
-
-            .feature-item {
-                grid-template-columns: 1fr;
-            }
-
-            .icon-grid {
-                grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-            }
-        }
-
-        @media (max-width: 480px) {
-            .login-container {
-                padding: 2rem 1.5rem;
-                margin: 5vh auto;
-            }
-
-            .page-section {
-                padding: 1rem;
-            }
-
-            .system-status {
-                grid-template-columns: 1fr;
-            }
-        }
-    </style>
-
-
-    <!-- 嵌入 themes.css -->
-    <style>
-        /* 蓝色主题 (默认) */
-        [data-theme="blue"] {
-            --primary-color: #00f7ff;
-            --primary-color-rgb: 0, 247, 255;
-            --secondary-color: #00ff9d;
-            --secondary-color-rgb: 0, 255, 157;
-            --danger-color: #ff3232;
-            --danger-color-rgb: 255, 50, 50;
-            --warning-color: #ffd700;
-            --warning-color-rgb: 255, 215, 0;
-            --success-color: #00ff88;
-            --success-color-rgb: 0, 255, 136;
-
-            --bg-color: #0a1a2f;
-            --panel-bg: rgba(10, 26, 47, 0.85);
-            --text-color: var(--primary-color);
-        }
-
-        /* 红色主题 */
-        [data-theme="red"] {
-            --primary-color: #ff003c;
-            --primary-color-rgb: 255, 0, 60;
-            --secondary-color: #ff8a00;
-            --secondary-color-rgb: 255, 138, 0;
-            --danger-color: #ff3232;
-            --warning-color: #ffd700;
-            --success-color: #00ff88;
-
-            --bg-color: #1a0005;
-            --panel-bg: rgba(26, 0, 5, 0.85);
-            --text-color: var(--primary-color);
-        }
-
-        /* 主题预览样式 */
-        .blue-theme {
-            background: linear-gradient(135deg, #0a1a2f, #003153);
-            border: 1px solid #00f7ff;
-        }
-
-        .red-theme {
-            background: linear-gradient(135deg, #1a0005, #450012);
-            border: 1px solid #ff003c;
-        }
-
-        /* 背景预览样式 */
-        .default-bg {
-            background: var(--bg-color);
-        }
-
-        .space-bg {
-            background-image: url('https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=1350&q=80');
-            background-size: cover;
-            background-position: center;
-        }
-
-        .cyber-bg {
-            background-image: url('https://images.unsplash.com/photo-1516245834216-c4e5e3aff77e?auto=format&fit=crop&w=1350&q=80');
-            background-size: cover;
-            background-position: center;
-        }
-
-        .custom-bg {
-            border: 2px dashed var(--primary-color);
-            background: rgba(0, 0, 0, 0.3);
-        }
-
-        .bg-upload {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            opacity: 0;
-            cursor: pointer;
-        }
-
-        /* 语言预览样式 */
-        .zh-lang {
-            background: rgba(0, 0, 0, 0.3);
-            border: 1px solid #00f7ff;
-        }
-
-        .en-lang {
-            background: rgba(0, 0, 0, 0.3);
-            border: 1px solid #ff8a00;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>霓虹都市 · 3D City</title>
+<style>
+  :root{
+    --panel:rgba(10,14,26,.62);
+    --line:rgba(130,180,255,.16);
+    --txt:#dce7ff;
+    --dim:#8494b8;
+    --accent:#5fd0ff;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;overflow:hidden;background:#05070f}
+  body{
+    color:var(--txt);
+    font-family:"Segoe UI",system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+    -webkit-user-select:none;user-select:none;
+    -webkit-tap-highlight-color:transparent;
+  }
+  #gl{display:block;width:100vw;height:100vh;cursor:grab}
+  #gl.dragging{cursor:grabbing}
+
+  .panel{
+    position:fixed;
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:14px;
+    backdrop-filter:blur(12px);
+    box-shadow:0 10px 34px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.06);
+    padding:13px 16px;
+    pointer-events:none;
+  }
+  #info{top:16px;left:16px;min-width:196px}
+  #info h1{
+    font-size:15px;letter-spacing:.05em;margin-bottom:9px;
+    background:linear-gradient(92deg,#5fd0ff,#a78bfa 55%,#ff6fb5);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 0 14px rgba(120,150,255,.5));
+  }
+  .row{display:flex;justify-content:space-between;gap:16px;font-size:12px;line-height:1.9}
+  .row .k{color:var(--dim)}
+  .row .v{font-variant-numeric:tabular-nums;font-weight:600}
+  #clock{
+    margin-top:9px;padding-top:9px;border-top:1px solid var(--line);
+    font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;
+    letter-spacing:.03em;text-shadow:0 0 16px rgba(95,208,255,.45);
+  }
+  #phase{font-size:11px;color:var(--dim);letter-spacing:.16em;text-transform:uppercase}
+
+  #help{bottom:16px;left:16px;font-size:12px;line-height:2;color:var(--dim)}
+  #help b{color:var(--txt);font-weight:600}
+  kbd{
+    display:inline-block;min-width:17px;text-align:center;
+    background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);
+    border-bottom-width:2px;border-radius:5px;padding:0 5px;
+    font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;color:#e8f0ff;
+  }
+  #err{
+    position:fixed;inset:0;display:none;place-items:center;text-align:center;
+    background:#05070f;padding:32px;font-size:15px;line-height:2;color:#ff9db4;
+  }
+</style>
 </head>
-<body data-theme="blue">
-    <!-- 粒子背景 -->
-    <canvas id="particles"></canvas>
-
-    <!-- 登录界面 -->
-    <div class="login-container" id="loginPanel">
-        <div class="hologram-line"></div >
-        <h2 class="login-title" data-lang-key="login.title">Aurora-Angel</h2>
-        <div class="input-field">
-            <label data-lang-key="login.adminId">账号ID:</label>
-            <input type="text" id="adminId" class="neon-input"
-                   placeholder="输入管理员ID" data-lang-key-placeholder="login.adminPlaceholder">
-        </div>
-        <div class="input-field">
-            <label data-lang-key="login.password">账号密码:</label>
-            <input type="password" id="password" class="neon-input"
-                   placeholder="输入密码" data-lang-key-placeholder="login.passwordPlaceholder">
-        </div>
-        <button class="cyber-button" id="loginBtn" data-lang-key="login.accessBtn">
-            ACCESS GRANTED
-        </button>
-    </div >
-
-    <!-- 主界面 -->
-    <div class="main-ui" id="mainPanel">
-        <header class="status-bar">
-            <div class="system-info">
-                <span data-lang-key="status.user">▼ 连接用户: Administators</span>
-                <span data-lang-key="status.connection">▼ 连接状态: SECURED</span>
-                <span data-lang-key="status.permission">▼ 访问权限: 全局</span>
-                <span data-lang-key="status.time">▼ 系统时间: <span id="timeDisplay">11:45:14</span></span >
-            </div>
-            <nav class="nav-buttons">
-                <button class="nav-button active" data-page="intro" data-lang-key="nav.home">主页</button>
-                <button class="nav-button" data-page="features" data-lang-key="nav.features">功能库</button>
-                <button class="nav-button" data-page="logs" data-lang-key="nav.logs">日志</button>
-                <button class="nav-button" data-page="about" data-lang-key="nav.about">终端</button>
-                <button class="nav-button" data-page="settings" data-lang-key="nav.settings">设置</button>
-            </nav>
-        </header >
-
-        <main class="page-content">
-            <!-- 主页 -->
-            <section class="page-section active" id="introPage">
-                <div class="home-clock">
-                    <div class="clock-time" id="bigClock">Aurora-Angel WebUI</div >
-                    <div class="clock-date" id="bigDate">2023年11月15日 星期三</div >
-                    <div class="greeting" id="greeting">早上好，管理员</div >
-                </div >
-
-                <div class="system-status">
-                    <div class="status-item">
-                        <div class="status-label">极光天使</div >
-                        <div class="status-value online">存活</div >
-                        <div class="status-desc">THEARCWORLD</div >
-                    </div >
-                    <div class="status-item">
-                        <div class="status-label">AngelCrystal</div >
-                        <div class="status-value offline">阵亡</div >
-                        <div class="status-desc">TheronVaux</div >
-                    </div >
-                    <div class="status-item">
-                        <div class="status-label">FireTide</div >
-                        <div class="status-value offline">阵亡</div >
-                        <div class="status-desc">TimonDessau</div >
-                    </div >
-                    <div class="status-item">
-                        <div class="status-label">FullsUI</div >
-                        <div class="status-value offline">阵亡</div >
-                        <div class="status-desc">CRGMxhzzzzzZ</div >
-                    </div >
-                </div>
-            </section >
-
-            <!-- 功能库页面 -->
-            <section class="page-section" id="featuresPage">
-                <h3 class="section-title" data-lang-key="features.title">功能库</h3>
-                <div class="icon-grid" id="featuresGrid">
-                    <!-- 功能库图标将在这里动态生成 -->
-                </div >
-                <div class="github-section">
-                    <p data-lang-key="features.github">访问开发者GitHub仓库获取更多资源:</p>
-                    <a href="https://www.github.com/THEARCWORLD/Aurora-Angel/" class="github-link" target="_blank">
-                        Github仓库
-                    </a >
-                </div>
-            </section >
-
-            <!-- 日志页面 -->
-            <section class="page-section" id="logsPage">
-                <h3 class="section-title" data-lang-key="logs.title">系统日志</h3>
-
-                <div class="log-tabs">
-                    <button class="log-tab active" data-tab="userLogs" data-lang-key="logs.userLogs">用户日志</button>
-                    <button class="log-tab" data-tab="updateLogs" data-lang-key="logs.updateLogs">更新日志</button>
-                </div >
-
-                <div class="log-content">
-                    <!-- 用户日志 -->
-                    <div class="log-tab-content active" id="userLogsTab">
-                        <div class="log-input-container">
-                            <input type="text" id="logInput" class="log-input"
-                                   placeholder="输入日志内容..." data-lang-key-placeholder="logs.placeholder">
-                            <button class="cyber-button" id="addLogBtn" data-lang-key="logs.addBtn">添加日志</button>
-                        </div >
-
-                        <div class="log-list" id="logList">
-                            <!-- 日志条目将在这里动态生成 -->
-                        </div >
-                    </div>
-
-                    <!-- 更新日志 -->
-                    <div class="log-tab-content" id="updateLogsTab">
-                        <div class="log-list" id="updateLogList">
-                            <!-- 更新日志将在这里动态生成 -->
-                        </div >
-                    </div>
-                </div >
-            </section >
-
-            <!-- 终端页面 -->
-            <section class="page-section" id="aboutPage">
-                <h3 class="section-title" data-lang-key="about.title">系统终端</h3>
-
-                <div class="terminal">
-                    <div class="terminal-header">
-                        <div class="terminal-title">Aurora-Angel Terminal v2.0</div >
-                        <div class="terminal-controls">
-                            <div class="terminal-control close" data-action="close"></div >
-                            <div class="terminal-control minimize" data-action="minimize"></div >
-                            <div class="terminal-control maximize" data-action="maximize"></div >
-                        </div >
-                    </div>
-                    <div class="terminal-body" id="terminalBody">
-                        <!-- 终端内容将通过JS生成 -->
-                    </div >
-                </div >
-            </section >
-
-            <!-- 设置页面 -->
-            <section class="page-section" id="settingsPage">
-                <h3 class="section-title" data-lang-key="settings.title">系统设置</h3>
-
-                <div class="settings-grid">
-                    <!-- 主题设置 -->
-                    <div class="setting-card">
-                        <h4 data-lang-key="settings.themeSelect">主题选择</h4>
-                        <div class="theme-selector">
-                            <div class="theme-option active" data-theme="blue">
-                                <div class="theme-preview blue-theme">
-                                    <div class="theme-label">BLUE</div >
-                                </div >
-                                <div class="theme-name" data-lang-key="settings.blueTheme">蓝色主题</div>
-                            </div >
-
-                            <div class="theme-option" data-theme="red">
-                                <div class="theme-preview red-theme">
-                                    <div class="theme-label">RED</div >
-                                </div >
-                                <div class="theme-name" data-lang-key="settings.redTheme">红色主题</div>
-                            </div >
-                        </div >
-                    </div>
-
-                    <!-- 背景设置 -->
-                    <div class="setting-card">
-                        <h4 data-lang-key="settings.background">背景设置</h4>
-                        <div class="background-selector">
-                            <div class="background-option active" data-background="default">
-                                <div class="background-preview default-bg">
-                                    <span data-lang-key="settings.defaultBg">默认背景</span>
-                                </div >
-                            </div >
-
-                            <div class="background-option" data-background="space">
-                                <div class="background-preview space-bg">
-                                    <span data-lang-key="settings.spaceBg">星空背景</span>
-                                </div >
-                            </div>
-
-                            <div class="background-option" data-background="cyber">
-                                <div class="background-preview cyber-bg">
-                                    <span data-lang-key="settings.cyberBg">赛博背景</span>
-                                </div >
-                            </div >
-
-                            <div class="background-option" data-background="custom">
-                                <div class="background-preview custom-bg">
-                                    <span data-lang-key="settings.uploadBg">上传背景</span>
-                                    <input type="file" id="bgUpload" accept="image/*" class="bg-upload">
-                                </div >
-                            </div >
-                        </div >
-                    </div>
-
-                    <!-- 语言设置 -->
-                    <div class="setting-card">
-                        <h4 data-lang-key="settings.language">语言选择</h4>
-                        <div class="language-selector">
-                            <div class="lang-option active" data-lang="zh-CN">
-                                <div class="lang-preview zh-lang">
-                                    <div class="lang-label">中文</div >
-                                </div >
-                                <div class="lang-name">简体中文</div>
-                            </div >
-
-                            <div class="lang-option" data-lang="en">
-                                <div class="lang-preview en-lang">
-                                    <div class="lang-label">English</div >
-                                </div >
-                                <div class="lang-name">English</div>
-                            </div >
-                        </div >
-                    </div>
-
-                    <!-- 功能库配置 -->
-                    <div class="setting-card feature-config">
-                        <div class="feature-header" data-toggle="featureConfig">
-                            <h4 data-lang-key="settings.customFeatures">自定义功能库链接</h4>
-                            <div class="toggle-icon">▼</div>
-                        </div >
-
-                        <div class="feature-config-content" id="featureConfigContent">
-                            <div id="featureConfigContainer">
-                                <!-- 功能配置项将在这里动态生成 -->
-                            </div >
-
-                            <div class="feature-actions">
-                                <button class="reset-config" id="resetConfigBtn" data-lang-key="settings.resetBtn">重置配置</button>
-                                <button class="save-config" id="saveConfigBtn" data-lang-key="settings.saveBtn">保存配置</button>
-                            </div >
-                        </div>
-                    </div >
-                </div>
-            </section >
-        </main>
-    </div >
-
-
-    <!-- 嵌入 utils.js -->
-    <script>
-        // 语言包定义
-        const langPack = {
-            'zh-CN': {
-                // 登录相关
-                'login.title': 'Aurora-Angel Login',
-                'login.adminId': '账号ID:',
-                'login.password': '账号密码:',
-                'login.adminPlaceholder': '输入管理员ID',
-                'login.passwordPlaceholder': '输入密码',
-                'login.accessBtn': 'ACCESS GRANTED',
-                'login.accessDenied': 'ACCESS DENIED!',
-
-                // 状态栏
-                'status.user': '▼ 连接用户: Administators',
-                'status.connection': '▼ 连接状态: SECURED',
-                'status.permission': '▼ 访问权限: 全局',
-                'status.time': '▼ 系统时间: 00:00:00',
-
-                // 导航
-                'nav.home': '主页',
-                'nav.features': '功能库',
-                'nav.logs': '日志',
-                'nav.about': '终端',
-                'nav.settings': '设置',
-
-                // 功能库
-                'features.title': '功能库',
-                'features.github': '访问开发者GitHub仓库获取更多资源:',
-
-                // 日志
-                'logs.title': '系统日志',
-                'logs.userLogs': '用户日志',
-                'logs.updateLogs': '更新日志',
-                'logs.placeholder': '输入日志内容...',
-                'logs.addBtn': '添加日志',
-                'logs.admin': '管理员',
-                'logs.system': '系统',
-
-                // 设置
-                'settings.title': '系统设置',
-                'settings.theme': '当前主题：',
-                'settings.themeDesc': '选择您偏好的界面主题',
-                'settings.themeSelect': '主题选择',
-                'settings.blueTheme': '蓝色主题',
-                'settings.blueDesc': '默认Sapphire风格',
-                'settings.redTheme': '红色主题',
-                'settings.redDesc': '暗黑Angel风格',
-                'settings.background': '背景设置',
-                'settings.defaultBg': '默认背景',
-                'settings.spaceBg': '星空背景',
-                'settings.cyberBg': '赛博背景',
-                'settings.uploadBg': '上传背景',
-                'settings.language': '语言选择',
-                'settings.zhDesc': '系统默认语言',
-                'settings.enDesc': '英语',
-                'settings.customFeatures': '自定义功能库链接',
-                'settings.resetBtn': '重置配置',
-                'settings.saveBtn': '保存配置',
-
-                // 消息
-                'log.emptyWarning': '日志内容不能为空！',
-                'feature.emptyWarning': '名称和链接不能为空！',
-                'feature.linkWarning': '链接必须以"http://"、"https://"或"javascript:"开头',
-                'feature.saveSuccess': '功能库配置已保存！',
-                'feature.resetConfirm': '确定要重置功能库配置为默认设置吗？',
-                'feature.resetSuccess': '功能库配置已重置为默认设置！',
-                'lang.switchLog': '系统语言已切换至: ',
-                'log.bgChanged': '背景已更改为: ',
-
-                // 关于/终端
-                'about.title': '系统终端'
-            },
-            'en': {
-                // 登录相关
-                'login.title': 'Aurora-Angel Login',
-                'login.adminId': 'ID:',
-                'login.password': 'Password:',
-                'login.adminPlaceholder': 'Enter admin ID',
-                'login.passwordPlaceholder': 'Enter password',
-                'login.accessBtn': 'ACCESS GRANTED',
-                'login.accessDenied': 'ACCESS DENIED!',
-
-                // 状态栏
-                'status.user': '▼ User: Administators',
-                'status.connection': '▼ Connection: SECURED',
-                'status.permission': '▼ Permission: Global',
-                'status.time': '▼ System Time:',
-
-                // 导航
-                'nav.home': 'Home',
-                'nav.features': 'Features',
-                'nav.logs': 'Logs',
-                'nav.about': 'Terminal',
-                'nav.settings': 'Settings',
-
-                // 功能库
-                'features.title': 'Feature Library',
-                'features.github': 'Visit developer GitHub for more resources:',
-
-                // 日志
-                'logs.title': 'System Logs',
-                'logs.userLogs': 'User Logs',
-                'logs.updateLogs': 'Update Logs',
-                'logs.placeholder': 'Enter log content...',
-                'logs.addBtn': 'Add Log',
-                'logs.admin': 'Administrator',
-                'logs.system': 'System',
-
-                // 设置
-                'settings.title': 'System Settings',
-                'settings.theme': 'Current Theme:',
-                'settings.themeDesc': 'Select your preferred interface theme',
-                'settings.themeSelect': 'Theme Selection',
-                'settings.blueTheme': 'Blue Theme',
-                'settings.blueDesc': 'Default tech sapphire style',
-                'settings.redTheme': 'Red Theme',
-                'settings.redDesc': 'Dark angel style',
-                'settings.background': 'Background Settings',
-                'settings.defaultBg': 'Default Background',
-                'settings.spaceBg': 'Space Background',
-                'settings.cyberBg': 'Cyber Background',
-                'settings.uploadBg': 'Upload Background',
-                'settings.language': 'Language Selection',
-                'settings.zhDesc': 'System default language',
-                'settings.enDesc': 'English language',
-                'settings.customFeatures': 'Custom Feature Links',
-                'settings.resetBtn': 'Reset Configuration',
-                'settings.saveBtn': 'Save Configuration',
-
-                // 消息
-                'log.emptyWarning': 'Log content cannot be empty!',
-                'feature.emptyWarning': 'Name and link cannot be empty!',
-                'feature.linkWarning': 'Link must start with "http://", "https://" or "javascript:"',
-                'feature.saveSuccess': 'Feature configuration saved!',
-                'feature.resetConfirm': 'Are you sure you want to reset to default settings?',
-                'feature.resetSuccess': 'Feature configuration reset to default!',
-                'lang.switchLog': 'System language switched to: ',
-                'log.bgChanged': 'Background changed to: ',
-
-                // 关于/终端
-                'about.title': 'System Terminal'
-            }
-        };
-
-        // 默认功能库配置
-        const defaultFeatures = [
-            { name: "咖啡厅链接", link: "https://qm.qq.com/q/rbEnJU4wEg" },
-            { name: "GitHub 仓库", link: "https://www.github.com/THEARCWORLD/Aurora-Angel" },
-            { name: "1.5.2网页版", link: "https://play.mc.js.cool/1.5" },
-            { name: "1.8.8网页版", link: "https://play.mc.js.cool/1.8" },
-            { name: "1.12.2网页版", link: "https://play.mc.js.cool/1.12beta" },
-            { name: "日志分析", link: "https://mclo.gs/#info" },
-            { name: "07", link: "javascript:alert('03')" },
-            { name: "08", link: "javascript:alert('05')" },
-            { name: "09", link: "javascript:alert('06')" },
-            { name: "10", link: "javascript:alert('07')" },
-            { name: "11", link: "javascript:alert('08')" },
-            { name: "12", link: "javascript:alert('13')" },
-            { name: "13", link: "javascript:alert('14')" },
-            { name: "14", link: "javascript:alert('15')" },
-            { name: "15", link: "javascript:alert('01')" },
-            { name: "16", link: "javascript:alert('16')" }
-        ];
-
-        // 工具函数
-        const utils = {
-            // 格式化时间
-            formatTime(date) {
-                return date.toLocaleTimeString('zh-CN', {
-                    hour12: false,
-                    hour: '2-digit',
-                    minute: '2-digit',
-                    second: '2-digit'
-                });
-            },
-
-            // 格式化日期
-            formatDate(date) {
-                const weekdays = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
-                return `${date.getFullYear()}年${String(date.getMonth() + 1).padStart(2, '0')}月${String(date.getDate()).padStart(2, '0')}日 ${weekdays[date.getDay()]}`;
-            },
-
-            // 防抖函数
-            debounce(func, wait) {
-                let timeout;
-                return function executedFunction(...args) {
-                    const later = () => {
-                        clearTimeout(timeout);
-                        func(...args);
-                    };
-                    clearTimeout(timeout);
-                    timeout = setTimeout(later, wait);
-                };
-            },
-
-            // 节流函数
-            throttle(func, limit) {
-                let inThrottle;
-                return function(...args) {
-                    if (!inThrottle) {
-                        func.apply(this, args);
-                        inThrottle = true;
-                        setTimeout(() => inThrottle = false, limit);
-                    }
-                }
-            },
-
-            // 生成随机ID
-            generateId() {
-                return Math.random().toString(36).substr(2, 9);
-            },
-
-            // 验证URL
-            isValidUrl(string) {
-                try {
-                    new URL(string);
-                    return true;
-                } catch (_) {
-                    return false;
-                }
-            },
-
-            // 复制到剪贴板
-            copyToClipboard(text) {
-                navigator.clipboard.writeText(text).then(() => {
-                    console.log('文本已复制到剪贴板');
-                }).catch(err => {
-                    console.error('复制失败: ', err);
-                });
-            }
-        };
-    </script>
-
-    <!-- 嵌入 particles.js -->
-    <script>
-        // 粒子系统
-        const particles = {
-            canvas: null,
-            ctx: null,
-            particles: [],
-            animationId: null,
-
-            init() {
-                this.canvas = document.getElementById('particles');
-                this.ctx = this.canvas.getContext('2d');
-
-                this.resizeCanvas();
-                // 确保在初始化时有正确的背景色来显示粒子
-                document.body.style.backgroundColor = getComputedStyle(document.documentElement).getPropertyValue('--bg-color') || '#0a1a2f';
-                this.createParticles();
-                this.animate();
-
-                window.addEventListener('resize', () => {
-                    this.resizeCanvas();
-                    this.createParticles();
-                });
-            },
-
-            resizeCanvas() {
-                this.canvas.width = window.innerWidth;
-                this.canvas.height = window.innerHeight;
-            },
-
-            createParticles() {
-                this.particles = [];
-                const particleCount = Math.min(200, (window.innerWidth * window.innerHeight) / 1000);
-
-                for (let i = 0; i < particleCount; i++) {
-                    this.particles.push(new Particle(this.canvas));
-                }
-            },
-
-            animate() {
-                // 使用CSS变量的背景色进行擦除，以保证粒子在深色主题下的可见性
-                const bgColor = getComputedStyle(document.body).backgroundColor;
-                this.ctx.fillStyle = bgColor || 'rgba(10, 26, 47, 1)';
-
-                this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
-
-                this.particles.forEach(particle => {
-                    particle.update();
-                    particle.draw(this.ctx);
-                });
-
-                this.drawConnections();
-
-                this.animationId = requestAnimationFrame(() => this.animate());
-            },
-
-            drawConnections() {
-                const maxDistance = 150;
-
-                for (let i = 0; i < this.particles.length; i++) {
-                    for (let j = i + 1; j < this.particles.length; j++) {
-                        const dx = this.particles[i].x - this.particles[j].x;
-                        const dy = this.particles[i].y - this.particles[j].y;
-                        const distance = Math.sqrt(dx * dx + dy * dy);
-
-                        if (distance < maxDistance) {
-                            const opacity = 1 - (distance / maxDistance);
-                            // 使用浅灰色，模拟赛博朋克/科技感连接线
-                            this.ctx.strokeStyle = `rgba(0, 247, 255, ${opacity * 0.1})`;
-                            this.ctx.lineWidth = 0.8;
-                            this.ctx.beginPath();
-                            this.ctx.moveTo(this.particles[i].x, this.particles[i].y);
-                            this.ctx.lineTo(this.particles[j].x, this.particles[j].y);
-                            this.ctx.stroke();
-                        }
-                    }
-                }
-            },
-
-            destroy() {
-                if (this.animationId) {
-                    cancelAnimationFrame(this.animationId);
-                }
-            }
-        };
-
-        class Particle {
-            constructor(canvas) {
-                this.canvas = canvas;
-                this.x = Math.random() * canvas.width;
-                this.y = Math.random() * canvas.height;
-                this.size = Math.random() * 2 + 0.5;
-                // 速度范围略微收窄，使粒子更稳定地运动
-                this.speedX = (Math.random() - 0.5) * 0.3;
-                this.speedY = (Math.random() - 0.5) * 0.3;
-                this.opacity = Math.random() * 0.4 + 0.1;
-            }
-
-            update() {
-                this.x += this.speedX;
-                this.y += this.speedY;
-
-                // 边界反弹 (更自然)
-                if (this.x > this.canvas.width || this.x < 0) {
-                    this.speedX *= -1;
-                }
-                if (this.y > this.canvas.height || this.y < 0) {
-                    this.speedY *= -1;
-                }
-            }
-
-            draw(ctx) {
-                // 使用一个偏向蓝色/青色的颜色，与主题风格一致
-                ctx.fillStyle = `rgba(0, 247, 255, ${this.opacity})`;
-                ctx.beginPath();
-                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-                ctx.fill();
-            }
+<body>
+<canvas id="gl"></canvas>
+
+<div class="panel" id="info">
+  <h1>霓虹都市 · 3D City</h1>
+  <div class="row"><span class="k">帧率</span><span class="v" id="fps">–</span></div>
+  <div class="row"><span class="k">楼宇</span><span class="v" id="count">–</span></div>
+  <div class="row"><span class="k">↳ 高层/中层/低层/别墅</span><span class="v" id="kinds">–</span></div>
+  <div class="row"><span class="k">树木</span><span class="v" id="trees">–</span></div>
+  <div class="row"><span class="k">桥梁</span><span class="v" id="bridges">–</span></div>
+  <div class="row"><span class="k">车辆</span><span class="v" id="cars">–</span></div>
+  <div class="row"><span class="k">三角形</span><span class="v" id="tris">–</span></div>
+  <div id="clock">18:00</div>
+  <div id="phase">黄昏</div>
+</div>
+
+<div class="panel" id="help">
+  <b>拖拽</b> 旋转 &nbsp;·&nbsp; <b>滚轮</b> 缩放 &nbsp;·&nbsp; <b>右键/Shift 拖拽</b> 平移<br>
+  <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 平移 ·
+  <kbd>空格</kbd> 自动巡航 ·
+  <kbd>T</kbd> 暂停时间 ·
+  <kbd>N</kbd> 昼夜切换 ·
+  <kbd>R</kbd> 重置视角<br>
+  <span style="opacity:.62">26×26 街区 · 河道蜿蜒穿过市区 · 拱桥 · 右侧通行车流<br>
+  四座地标：电视塔 / 金字塔 / 穹顶大殿 / 玻璃尖塔 · 外围是坡屋顶别墅区</span>
+</div>
+
+<div id="err"></div>
+
+<!-- ==================== 着色器 ==================== -->
+<script id="vs-scene" type="x-shader/x-vertex">
+#version 100
+attribute vec3 aPos;
+attribute vec3 aNrm;
+attribute vec2 aUV;
+attribute vec3 aCol;
+attribute float aMat;      // 0外墙 1屋顶 2地面 3水面 4车身 5自发光 6植被 7实体
+
+uniform mat4 uProj;
+uniform mat4 uView;
+
+varying vec3 vPos;
+varying vec3 vNrm;
+varying vec2 vUV;
+varying vec3 vCol;
+varying float vMat;
+
+void main() {
+  vPos = aPos;
+  vNrm = aNrm;
+  vUV  = aUV;
+  vCol = aCol;
+  vMat = aMat;
+  gl_Position = uProj * uView * vec4(aPos, 1.0);
+}
+</script>
+
+<script id="fs-scene" type="x-shader/x-fragment">
+#version 100
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+
+varying vec3 vPos;
+varying vec3 vNrm;
+varying vec2 vUV;
+varying vec3 vCol;
+varying float vMat;
+
+uniform vec3  uSunDir;        // 指向太阳（方向全天连续变化）
+uniform vec3  uSunColor;
+uniform vec3  uMoonDir;       // 月光：固定的补光，只在夜里出现
+uniform vec3  uMoonColor;
+uniform vec3  uAmbient;
+uniform vec3  uWallColor;
+uniform vec3  uGlassColor;
+uniform vec3  uRoofColor;
+uniform vec3  uWindowColor;
+uniform vec3  uFogColor;
+uniform vec3  uCamPos;
+uniform vec3  uWaterDeep;
+uniform vec3  uMisc;          // x=雾浓度 y=夜晚系数 z=时间
+uniform vec4  uRiver;         // x=主振幅 y=主频率 z=水面半宽 w=偏移
+uniform vec4  uRiver2;        // x=次振幅 y=次频率 z=河岸宽 w=水面高度
+
+float hash(vec2 p) {
+  p = fract(p * vec2(123.34, 456.21));
+  p += dot(p, p + 45.32);
+  return fract(p.x * p.y);
+}
+
+/* 与 JS 的 riverCenterX() 必须逐字一致 */
+float riverX(float z) {
+  return uRiver.w + sin(z * uRiver.y) * uRiver.x
+                  + sin(z * uRiver2.y) * uRiver2.x;
+}
+
+void main() {
+  vec3 base;
+  vec3 emissive = vec3(0.0);
+  bool selfLit = false;              // 水面自带光照，不再乘漫反射
+
+  if (vMat > 6.5) {
+    /* ---------- 实体：地标石材 / 桥体 ---------- */
+    base = vCol * (0.90 + 0.20 * hash(floor(vUV * 0.6)));
+
+  } else if (vMat > 5.5) {
+    /* ---------- 植被 ---------- */
+    base = vCol * (0.80 + 0.40 * hash(floor(vUV * 1.5)));
+
+  } else if (vMat > 4.5) {
+    /* ---------- 自发光：车灯、塔顶航空灯、灯带 ---------- */
+    base = vCol * 0.10;
+    emissive = vCol * (0.45 + 1.55 * uMisc.y);
+
+  } else if (vMat > 3.5) {
+    /* ---------- 车身 ---------- */
+    base = vCol;
+    vec3 Vv = normalize(uCamPos - vPos);
+    vec3 Hv = normalize(uSunDir + Vv);
+    float sp = pow(max(dot(normalize(vNrm), Hv), 0.0), 48.0);
+    emissive = (uSunColor + uMoonColor) * sp * 0.9;
+
+  } else if (vMat > 2.5) {
+    /* ---------- 水面：波纹法线 + 菲涅尔 + 日月高光 ---------- */
+    vec2 p = vUV;                                  // 世界 xz
+    float t = uMisc.z;
+    vec2 d = vec2(0.0);
+    d += vec2(cos(p.x * 0.31 + t * 1.15), cos(p.y * 0.27 - t * 0.95)) * 0.55;
+    d += vec2(cos(p.x * 0.11 - t * 0.63), cos(p.y * 0.13 + t * 0.81)) * 0.85;
+    d += vec2(cos(p.x * 0.63 + t * 1.70), cos(p.y * 0.59 + t * 1.40)) * 0.22;
+    vec3 N = normalize(vec3(d.x * 0.075, 1.0, d.y * 0.075));
+    vec3 Vv = normalize(uCamPos - vPos);
+
+    float fres = pow(1.0 - clamp(dot(N, Vv), 0.0, 1.0), 4.0);
+    base = mix(uWaterDeep, uFogColor, fres * 0.80 + 0.10);
+
+    vec3 Hv = normalize(uSunDir + Vv);
+    float spec = pow(max(dot(N, Hv), 0.0), 130.0);
+    base += uSunColor * spec * 3.0 + uMoonColor * spec * 1.6;
+    // 夜里水面碎成一片城市灯火的反光
+    base += uWindowColor * uMisc.y * 0.11
+          * (0.35 + 0.65 * sin(p.x * 0.5 + p.y * 0.72 + t * 0.8));
+    selfLit = true;
+
+  } else if (vMat > 1.5) {
+    /* ---------- 地面：沥青街区 + 道路 + 河岸 ---------- */
+    vec2 g = vUV;                                  // 世界 xz（米）
+    vec2 b = fract(g / 40.0);                      // 每 40m 一个街区
+    float vRoad = max(step(b.x, 0.22), step(0.78, b.x));
+    float hRoad = max(step(b.y, 0.22), step(0.78, b.y));
+    float road  = max(vRoad, hRoad);
+
+    vec3 asphalt = vec3(0.075, 0.080, 0.095);
+    vec3 block   = vec3(0.115, 0.120, 0.135);
+    base = mix(block, asphalt, road);
+
+    // 路面中央虚线
+    float cV = max(1.0 - step(0.020, abs(b.x - 0.11)),
+                   1.0 - step(0.020, abs(b.x - 0.89)));
+    float cH = max(1.0 - step(0.020, abs(b.y - 0.11)),
+                   1.0 - step(0.020, abs(b.y - 0.89)));
+    float dash = step(0.42, fract(g.y * 0.16)) * cV
+               + step(0.42, fract(g.x * 0.16)) * cH;
+    base = mix(base, vec3(0.40, 0.38, 0.26), clamp(dash, 0.0, 1.0) * 0.8);
+
+    // 微小的沥青颗粒感，避免大面积死板
+    base *= 0.92 + 0.16 * hash(floor(g * 0.7));
+
+    // 河岸：石砌护堤，压掉下方的路面纹理
+    float rd = abs(g.x - riverX(g.y));
+    float bank = 1.0 - smoothstep(uRiver.z, uRiver.z + uRiver2.z, rd);
+    base = mix(base, vec3(0.185, 0.175, 0.155) * (0.85 + 0.30 * hash(floor(g * 0.9))),
+               bank * 0.92);
+
+  } else if (vMat > 0.5) {
+    /* ---------- 屋顶 ---------- */
+    base = uRoofColor * (0.80 + 0.45 * hash(floor(vUV * 0.35)));
+
+  } else {
+    /* ---------- 外墙 + 窗户 ---------- */
+    vec2 cell = vUV / vec2(3.4, 3.9);              // 3.4m 窗柱间距 / 3.9m 层高
+    vec2 g2   = fract(cell);
+    vec2 id   = floor(cell);
+
+    float win = step(0.13, g2.x) * step(g2.x, 0.83)
+              * step(0.20, g2.y) * step(g2.y, 0.78);
+
+    // 每扇窗独立决定是否亮灯，并随机偏暖或偏冷
+    float on    = step(0.42, hash(id + 11.0));
+    float warm  = step(0.72, hash(id + 3.70));
+    float power = 0.40 + 0.85 * hash(id + 19.0);
+    vec3  tint  = mix(vec3(1.00, 0.84, 0.58), vec3(0.70, 0.88, 1.00), warm);
+
+    emissive = tint * win * on * uMisc.y * power;
+
+    // 白天窗户反射天光
+    float glass = win * (1.0 - uMisc.y);
+    base = mix(uWallColor * (0.82 + 0.36 * hash(id * 0.13 + 5.0)), uGlassColor, glass * 0.85);
+
+    // 越靠近地面越暗，模拟街谷环境光遮蔽
+    base *= mix(0.52, 1.0, clamp(vUV.y / 16.0, 0.0, 1.0));
+  }
+
+  vec3  N    = normalize(vNrm);
+  float ndlS = max(dot(N, uSunDir), 0.0);
+  float ndlM = max(dot(N, uMoonDir), 0.0);
+  float up   = clamp(N.y * 0.5 + 0.5, 0.0, 1.0);    // 天光从上方来
+
+  vec3 shade = selfLit ? vec3(1.0)
+                       : (uAmbient * up + uSunColor * ndlS + uMoonColor * ndlM);
+  vec3 col = base * shade + emissive;
+
+  float d = length(vPos - uCamPos);
+  float f = 1.0 - exp(-uMisc.x * d);
+  col = mix(col, uFogColor, clamp(f, 0.0, 1.0));
+
+  gl_FragColor = vec4(col, 1.0);
+}
+</script>
+
+<script id="vs-sky" type="x-shader/x-vertex">
+#version 100
+attribute vec2 aNdc;
+uniform vec3  uCamRight;
+uniform vec3  uCamUp;
+uniform vec3  uCamFwd;
+uniform float uTanHalf;
+uniform float uAspect;
+varying vec3 vRay;
+void main() {
+  vRay = uCamFwd
+       + uCamRight * (aNdc.x * uTanHalf * uAspect)
+       + uCamUp    * (aNdc.y * uTanHalf);
+  gl_Position = vec4(aNdc, 0.0, 1.0);
+}
+</script>
+
+<script id="fs-sky" type="x-shader/x-fragment">
+#version 100
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+varying vec3 vRay;
+
+uniform vec3  uZenith;
+uniform vec3  uHorizon;
+uniform vec3  uSunGlowDir;
+uniform vec3  uSunGlowColor;
+uniform float uNight;
+
+float hash31(vec3 p) {
+  p = fract(p * 0.3183099 + vec3(0.71, 0.113, 0.419));
+  p *= 17.0;
+  return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
+}
+
+void main() {
+  vec3 r = normalize(vRay);
+
+  float t = clamp(r.y * 0.5 + 0.5, 0.0, 1.0);
+  vec3 col = mix(uHorizon, uZenith, pow(t, 0.8));
+
+  // 太阳 / 月亮的光盘与光晕
+  float s = max(dot(r, uSunGlowDir), 0.0);
+  col += uSunGlowColor * (pow(s, 420.0) * 3.2 + pow(s, 7.0) * 0.14);
+
+  // 星空（仅夜晚可见）
+  vec3 cell = floor(r * 260.0);
+  float h = hash31(cell);
+  float star = step(0.9972, h) * uNight * smoothstep(0.02, 0.35, r.y);
+  col += vec3(0.95, 0.96, 1.0) * star * (0.35 + 0.65 * hash31(cell + 5.0));
+
+  // 地平线以下压暗，避免天空盒底部发亮
+  col *= mix(0.45, 1.0, clamp(r.y * 3.0 + 0.75, 0.0, 1.0));
+
+  gl_FragColor = vec4(col, 1.0);
+}
+</script>
+
+<script id="vs-shadow" type="x-shader/x-vertex">
+#version 100
+attribute vec3 aPos;
+uniform mat4  uProj;
+uniform mat4  uView;
+uniform vec3  uCamPos;
+uniform float uFogDensity;
+varying float vFog;
+void main() {
+  vFog = 1.0 - exp(-uFogDensity * length(aPos - uCamPos));
+  gl_Position = uProj * uView * vec4(aPos, 1.0);
+}
+</script>
+
+<script id="fs-shadow" type="x-shader/x-fragment">
+#version 100
+precision mediump float;
+varying float vFog;
+uniform float uStrength;
+void main() {
+  // 越远阴影越淡（融进雾里）。配合 blendFunc(DST_COLOR, ZERO) 做正片叠底。
+  float k = mix(1.0 - uStrength, 1.0, clamp(vFog, 0.0, 1.0));
+  gl_FragColor = vec4(vec3(k), 1.0);
+}
+</script>
+
+<!-- ==================== 主程序 ==================== -->
+<script>
+(() => {
+'use strict';
+
+const canvas = document.getElementById('gl');
+const errBox = document.getElementById('err');
+
+function fatal(msg) {
+  errBox.style.display = 'grid';
+  errBox.innerHTML = msg;
+  throw new Error(msg.replace(/<[^>]+>/g, ''));
+}
+
+const gl = canvas.getContext('webgl', {
+  antialias: true, alpha: false, depth: true, stencil: false,
+  powerPreference: 'high-performance',
+}) || canvas.getContext('experimental-webgl');
+
+if (!gl) fatal('你的浏览器/设备不支持 WebGL，无法渲染 3D 城市。<br>请换用较新的 Chrome、Edge、Firefox 或 Safari。');
+
+/* =========================================================
+   1. 数学：4x4 矩阵（列主序，与 WebGL 一致）
+   ========================================================= */
+const mat4 = {
+  create: () => new Float32Array(16),
+
+  perspective(out, fovy, aspect, near, far) {
+    const f = 1 / Math.tan(fovy / 2);
+    const nf = 1 / (near - far);
+    out[0] = f / aspect; out[1] = 0; out[2] = 0;                  out[3] = 0;
+    out[4] = 0;          out[5] = f; out[6] = 0;                  out[7] = 0;
+    out[8] = 0;          out[9] = 0; out[10] = (far + near) * nf; out[11] = -1;
+    out[12] = 0;         out[13] = 0; out[14] = 2 * far * near * nf; out[15] = 0;
+    return out;
+  },
+
+  lookAt(out, eye, center, up) {
+    let z0 = eye[0] - center[0], z1 = eye[1] - center[1], z2 = eye[2] - center[2];
+    let len = Math.hypot(z0, z1, z2) || 1;
+    z0 /= len; z1 /= len; z2 /= len;
+
+    let x0 = up[1] * z2 - up[2] * z1;
+    let x1 = up[2] * z0 - up[0] * z2;
+    let x2 = up[0] * z1 - up[1] * z0;
+    len = Math.hypot(x0, x1, x2);
+    if (len < 1e-6) { x0 = 1; x1 = 0; x2 = 0; } else { x0 /= len; x1 /= len; x2 /= len; }
+
+    const y0 = z1 * x2 - z2 * x1;
+    const y1 = z2 * x0 - z0 * x2;
+    const y2 = z0 * x1 - z1 * x0;
+
+    out[0] = x0; out[1] = y0; out[2] = z0; out[3] = 0;
+    out[4] = x1; out[5] = y1; out[6] = z1; out[7] = 0;
+    out[8] = x2; out[9] = y2; out[10] = z2; out[11] = 0;
+    out[12] = -(x0 * eye[0] + x1 * eye[1] + x2 * eye[2]);
+    out[13] = -(y0 * eye[0] + y1 * eye[1] + y2 * eye[2]);
+    out[14] = -(z0 * eye[0] + z1 * eye[1] + z2 * eye[2]);
+    out[15] = 1;
+    return out;
+  },
+};
+
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const lerp  = (a, b, t) => a + (b - a) * t;
+function smoothstep(e0, e1, x) {
+  const t = clamp((x - e0) / (e1 - e0), 0, 1);
+  return t * t * (3 - 2 * t);
+}
+/* 三色渐变：先按昼夜插值，再把晨昏色叠上去 */
+function mix3(night, dusk, day, dayAmt, duskAmt) {
+  const out = [0, 0, 0];
+  for (let i = 0; i < 3; i++) {
+    out[i] = lerp(lerp(night[i], day[i], dayAmt), dusk[i], duskAmt * 0.85);
+  }
+  return out;
+}
+function normalize3(v) {
+  const l = Math.hypot(v[0], v[1], v[2]) || 1;
+  return [v[0] / l, v[1] / l, v[2] / l];
+}
+function cross3(a, b) {
+  return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+}
+
+/* 确定性随机，保证每次打开城市完全一致 */
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+/* =========================================================
+   2. 生成城市
+   ========================================================= */
+const BLOCK = 40;        // 街区尺寸（米），与地面着色器中的 40.0 必须一致
+const ROAD  = 0.22;      // 道路占街区的比例
+const LOT   = BLOCK * (1 - ROAD * 2);   // 可建面积 ≈ 22.4m
+const GRID  = 13;        // 每边 2*GRID 个街区（26×26 = 676 块，城市直径约 1040m）
+
+const buildings = [];
+const parks = [];          // 空地，用来种树
+const gardens = [];        // 别墅院子，种景观树
+const shadowCasters = [];  // 投影阴影的包围盒（楼宇 + 地标）
+let cityStats = { total: 0, tallest: 0, trees: 0, bridges: 0, kinds: {} };
+
+/* 建筑体量类型 */
+const BLD = { TOWER: 'tower', MID: 'mid', LOW: 'low', VILLA: 'villa' };
+const BLD_KINDS = [BLD.TOWER, BLD.MID, BLD.LOW, BLD.VILLA];
+const VILLA_BELOW = 0.30;  // downtown 低于此值的街区划为别墅区
+
+/* ---------- 河流 ----------
+   河道中心线是 z 的函数：x = offset + A·sin(z·f) + B·sin(z·f2)
+   着色器里用同一组 uniform 复算这条曲线，从而让地面画出河岸、水面网格贴合河道。
+   参数只在 RIVER 里定义一次，JS 与 GLSL 共用，不允许任何一边写死常数。 */
+const RIVER = {
+  offset: 15,
+  amp: 52,  freq: 0.0125,     // 主谐波：约 500m 一个弯
+  amp2: 14, freq2: 0.0312,    // 次谐波：让曲线不那么规整
+  halfW: 25,                  // 水面半宽
+  bank: 7,                    // 石砌河岸宽度
+  level: 0.18,                // 水面高度（略高于地面，避免 z-fighting）
+};
+function riverCenterX(z) {
+  return RIVER.offset + Math.sin(z * RIVER.freq) * RIVER.amp
+                      + Math.sin(z * RIVER.freq2) * RIVER.amp2;
+}
+/* 街区是否被河道（含河岸）碰到 —— 用采样代替解析解，够用且简单 */
+function blockTouchesRiver(cx, cz) {
+  const half = BLOCK / 2;
+  let lo = Infinity, hi = -Infinity;
+  for (let k = 0; k <= 8; k++) {
+    const rx = riverCenterX(cz - half + (k / 8) * BLOCK);
+    lo = Math.min(lo, rx); hi = Math.max(hi, rx);
+  }
+  const m = RIVER.halfW + RIVER.bank + 4;
+  return (cx + half) > (lo - m) && (cx - half) < (hi + m);
+}
+
+/* ---------- 标志性建筑 ----------
+   每个占掉一整个街区（bi,bj），普通楼宇不再生成。
+   街区可建范围只有 LOT=22.4m 见方，所以所有地标的半径都必须 < LOT/2，
+   否则会压到马路上、甚至插进隔壁楼里（harness 里有对应断言）。
+   地标靠「形状 + 高度」取胜，而不是靠占地。 */
+const LANDMARKS = [
+  { type: 'tower',   bi: -4, bj:  3, name: '电视塔' },
+  { type: 'pyramid', bi:  3, bj:  4, name: '金字塔' },
+  { type: 'dome',    bi: -6, bj: -4, name: '穹顶大殿' },
+  { type: 'spire',   bi:  1, bj: -1, name: '玻璃尖塔' },
+].map(L => ({ ...L, x: L.bi * BLOCK + BLOCK / 2, z: L.bj * BLOCK + BLOCK / 2 }));
+const LANDMARK_MAX_R = LOT / 2;     // 11.2m
+
+function generateCity(seed) {
+  const rnd = mulberry32(seed);
+  buildings.length = 0;
+  parks.length = 0;
+  gardens.length = 0;
+
+  const reserved = new Set(LANDMARKS.map(L => L.bi + ',' + L.bj));
+  const SPLITS = [[1, 1], [2, 1], [1, 2], [2, 2], [2, 2], [2, 2], [3, 3]];
+
+  for (let i = -GRID; i < GRID; i++) {
+    for (let j = -GRID; j < GRID; j++) {
+      if (reserved.has(i + ',' + j)) continue;            // 留给地标
+
+      const bcx = i * BLOCK + BLOCK / 2;
+      const bcz = j * BLOCK + BLOCK / 2;
+
+      // 河道穿过这个街区 -> 整个街区让给河流
+      if (blockTouchesRiver(bcx, bcz)) continue;
+
+      // 到市中心的归一化距离，决定这一带的天际线高度
+      const d = Math.hypot(i + 0.5, j + 0.5) / GRID;      // 0 中心 .. ~1.1 边缘
+      const downtown = 1 - smoothstep(0.10, 0.95, d);
+
+      // 少量空地当作公园 / 广场
+      if (rnd() < 0.08) { parks.push({ x: bcx, z: bcz }); continue; }
+
+      if (downtown < VILLA_BELOW) villaBlock(rnd, bcx, bcz);
+      else                        urbanBlock(rnd, bcx, bcz, downtown);
+    }
+  }
+
+  cityStats.total = buildings.length;
+  cityStats.tallest = buildings.reduce((m, b) => Math.max(m, b.h), 0);
+  for (const k of BLD_KINDS) cityStats.kinds[k] = 0;
+  for (const b of buildings) cityStats.kinds[b.kind]++;
+}
+
+/* 城区街区：按到市中心的距离决定楼高，再据高度选体量类型。
+   高楼做退台 + 冠顶，中层做裙楼，低层做屋顶设备。 */
+function urbanBlock(rnd, bcx, bcz, downtown) {
+  const SPLITS = [[1, 1], [2, 1], [1, 2], [2, 2], [2, 2], [2, 2], [3, 3]];
+  const [nx, nz] = SPLITS[(rnd() * SPLITS.length) | 0];
+  const cw = LOT / nx, cd = LOT / nz;
+
+  for (let a = 0; a < nx; a++) {
+    for (let b = 0; b < nz; b++) {
+      if (nx * nz > 1 && rnd() < 0.12) continue;       // 同一街区内留点缝
+
+      const cx = bcx + (a + 0.5 - nx / 2) * cw;
+      const cz = bcz + (b + 0.5 - nz / 2) * cd;
+
+      const w = cw * lerp(0.62, 0.94, rnd());
+      const dp = cd * lerp(0.62, 0.94, rnd());
+
+      // 基准高度：市中心高、外围矮。指数取 1.3 让外围有一段平缓的
+      // 低层带，否则会从别墅(7m)直接跳到中层(30m+)，天际线出现断层。
+      let h = lerp(10, 104, Math.pow(downtown, 1.3)) * lerp(0.45, 1.5, rnd());
+      // 市中心偶尔冒出的摩天楼
+      if (downtown > 0.55 && rnd() < 0.06) h *= lerp(1.5, 2.4, rnd());
+      h = clamp(h, 10, 250);
+
+      const kind = h > 66 ? BLD.TOWER : h > 26 ? BLD.MID : BLD.LOW;
+      buildings.push({
+        x: cx, z: cz, w, d: dp, h, kind,
+        setback: kind === BLD.TOWER && rnd() < 0.72,   // 退台
+        crown:   kind === BLD.TOWER && rnd() < 0.45,   // 楼顶天线
+        podium:  kind === BLD.MID   && rnd() < 0.55,   // 裙楼
+        ledge:   rnd() < 0.5,                          // 屋顶女儿墙
+      });
+    }
+  }
+}
+
+/* 别墅区：低层坡屋顶住宅 + 院子。
+   一块地放 1~2 栋，尺寸和偏移都受可建范围约束（harness 里有断言）。 */
+function villaBlock(rnd, bcx, bcz) {
+  const two = rnd() < 0.55;
+  const n = two ? 2 : 1;
+
+  for (let k = 0; k < n; k++) {
+    // 联排各占左右半幅且不做横向抖动，保证互不重叠；
+    // 独栋宽度上限由「包络 = 0.70×w + 出檐」反推，确保连耳房也不越界。
+    const off = two ? (k === 0 ? -1 : 1) * LOT * 0.245 : 0;
+    const cx = bcx + off + (two ? 0 : (rnd() - 0.5) * 1.6);
+    const cz = bcz + (rnd() - 0.5) * LOT * 0.20;
+
+    const w = (two ? 6.0 : 9.0) + rnd() * (two ? 1.0 : 3.2);
+    const d = 7.0 + rnd() * 2.8;
+    const h = 5.0 + rnd() * 3.2;
+
+    buildings.push({
+      x: cx, z: cz, w, d, h, kind: BLD.VILLA,
+      ridgeZ: d > w,
+      chimney: rnd() < 0.7,
+      wing: rnd() < 0.55,          // 侧面小耳房
+      garden: rnd(),
+    });
+    gardens.push({ x: cx, z: cz, w, d });
+  }
+}
+
+/* =========================================================
+   3. 网格构建
+   顶点布局（12 个 float / 48 字节）：
+     aPos(3) aNrm(3) aUV(2) aCol(3) aMat(1)
+   外墙/屋顶的 aUV 用「米」做单位，这样全城窗户按同一套网格对齐。
+   aCol 是材质基色：楼宇填 (1,1,1) 走 uWallColor，车/树/地标直接用它上色。
+
+   材质编号（必须与 fs-scene 中的分支一致）：
+     0 外墙(带窗)  1 屋顶  2 地面  3 水面
+     4 车身        5 自发光  6 植被  7 实体(石材/混凝土)
+   ========================================================= */
+const FLOATS_PER_VERT = 12;
+const VERTS_PER_BOX  = 30;      // 4 面墙 × 6 + 屋顶 × 6
+const VERTS_PER_QUAD = 6;
+
+const MAT = { WALL: 0, ROOF: 1, GROUND: 2, WATER: 3, CAR: 4, GLOW: 5, FOLIAGE: 6, SOLID: 7 };
+const WHITE = [1, 1, 1];
+const ZUV = [[0, 0], [0, 0], [0, 0], [0, 0]];
+
+/* 叉积法线，用于判断当前绕序是否与给定法线同向 */
+function faceNormal(p0, p1, p2, out) {
+  const ax = p1[0] - p0[0], ay = p1[1] - p0[1], az = p1[2] - p0[2];
+  const bx = p2[0] - p0[0], by = p2[1] - p0[1], bz = p2[2] - p0[2];
+  out[0] = ay * bz - az * by;
+  out[1] = az * bx - ax * bz;
+  out[2] = ax * by - ay * bx;
+  return out[0] * out[0] + out[1] * out[1] + out[2] * out[2];
+}
+
+const _fn = [0, 0, 0];
+
+/* 压入一个四边形。顶点按任意环绕顺序给即可：
+   函数会比较叉积与给定法线，必要时自动翻转绕序 —— 手推绕序太容易出错，
+   而绕序一旦反了，整个面会被背面剔除，从外面完全看不见。 */
+function pushQuad(V, p0, p1, p2, p3, n, uv, mat, col) {
+  const c = col || WHITE;
+  faceNormal(p0, p1, p2, _fn);
+  const flip = (_fn[0] * n[0] + _fn[1] * n[1] + _fn[2] * n[2]) < 0;
+  const q = flip ? [p0, p3, p2, p1] : [p0, p1, p2, p3];
+  const u = flip ? [uv[0], uv[3], uv[2], uv[1]] : uv;
+  const tri = [q[0], q[1], q[2], q[0], q[2], q[3]];
+  const tuv = [u[0], u[1], u[2], u[0], u[2], u[3]];
+  for (let k = 0; k < 6; k++) {
+    const p = tri[k], t = tuv[k];
+    V.push(p[0], p[1], p[2], n[0], n[1], n[2], t[0], t[1], c[0], c[1], c[2], mat);
+  }
+}
+
+/* 压入一个三角形，同样自动保证绕序与法线一致 */
+function pushTri(V, p0, p1, p2, n, uv, mat, col) {
+  const c = col || WHITE;
+  faceNormal(p0, p1, p2, _fn);
+  const q = (_fn[0] * n[0] + _fn[1] * n[1] + _fn[2] * n[2]) < 0 ? [p0, p2, p1] : [p0, p1, p2];
+  for (const p of q) {
+    V.push(p[0], p[1], p[2], n[0], n[1], n[2], uv[0], uv[1], c[0], c[1], c[2], mat);
+  }
+}
+
+/* 以 (cx,cy,cz) 为中心、尺寸 (w,h,d) 的盒子：4 个侧面 + 顶面（省掉看不见的底面） */
+function pushBox(V, cx, cy, cz, w, h, d, mat, col) {
+  const hw = w / 2, hd = d / 2;
+  const x0 = cx - hw, x1 = cx + hw, z0 = cz - hd, z1 = cz + hd;
+  const y0 = cy - h / 2, y1 = cy + h / 2;
+  pushQuad(V, [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1], [0, 0, 1],  ZUV, mat, col);
+  pushQuad(V, [x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0], [0, 0, -1], ZUV, mat, col);
+  pushQuad(V, [x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [1, 0, 0],  ZUV, mat, col);
+  pushQuad(V, [x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0], [-1, 0, 0], ZUV, mat, col);
+  pushQuad(V, [x0, y1, z0], [x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [0, 1, 0],  ZUV, mat, col);
+}
+
+/* 正 n 边形棱柱，可锥化（r1=0 时即为棱锥）。capTop 决定是否封顶。 */
+function pushPrism(V, cx, cz, yA, yB, rA, rB, sides, mat, col, capTop) {
+  const step = Math.PI * 2 / sides;
+  const slope = (rA - rB) / Math.max(yB - yA, 1e-6);   // 侧面法线的竖直分量
+  // 某一端半径收到 0 时侧面是三角形，必须走 pushTri，
+  // 否则会多出一个零面积的三角形白占顶点。
+  for (let i = 0; i < sides; i++) {
+    const a0 = i * step, a1 = (i + 1) * step;
+    const c0 = Math.cos(a0), s0 = Math.sin(a0);
+    const c1 = Math.cos(a1), s1 = Math.sin(a1);
+    const p0 = [cx + c0 * rA, yA, cz + s0 * rA];
+    const p1 = [cx + c1 * rA, yA, cz + s1 * rA];
+    const p2 = [cx + c1 * rB, yB, cz + s1 * rB];
+    const p3 = [cx + c0 * rB, yB, cz + s0 * rB];
+    const mx = (c0 + c1) / 2, mz = (s0 + s1) / 2;
+    const n = normalize3([mx, slope, mz]);
+
+    if (rB < 1e-6) {
+      pushTri(V, p0, p1, [cx, yB, cz], n, [0, yA], mat, col);
+    } else if (rA < 1e-6) {
+      pushTri(V, [cx, yA, cz], p3, p2, n, [0, yB], mat, col);
+    } else {
+      pushQuad(V, p0, p3, p2, p1, n,
+               [[0, yA], [0, yB], [1, yB], [1, yA]], mat, col);
+    }
+  }
+  if (capTop && rB > 1e-3) {
+    for (let i = 0; i < sides; i++) {
+      const a0 = i * step, a1 = (i + 1) * step;
+      // 扇形封顶用真正的三角形
+      pushTri(V,
+        [cx, yB, cz],
+        [cx + Math.cos(a1) * rB, yB, cz + Math.sin(a1) * rB],
+        [cx + Math.cos(a0) * rB, yB, cz + Math.sin(a0) * rB],
+        [0, 1, 0], [0, yB], mat, col);
+    }
+  }
+}
+
+/* 半球穹顶（法线取真实球面方向，而不是棱柱的近似） */
+function pushDome(V, cx, cz, yBase, r, rings, sides, mat, col) {
+  const as = Math.PI * 2 / sides;
+  for (let ri = 0; ri < rings; ri++) {
+    const t0 = (ri / rings) * Math.PI / 2;
+    const t1 = ((ri + 1) / rings) * Math.PI / 2;
+    const tm = (t0 + t1) / 2;
+    const y0 = yBase + Math.sin(t0) * r, r0 = Math.cos(t0) * r;
+    const y1 = yBase + Math.sin(t1) * r, r1 = Math.cos(t1) * r;
+    for (let i = 0; i < sides; i++) {
+      const a0 = i * as, a1 = (i + 1) * as;
+      const c0 = Math.cos(a0), s0 = Math.sin(a0);
+      const c1 = Math.cos(a1), s1 = Math.sin(a1);
+      const mx = (c0 + c1) / 2, mz = (s0 + s1) / 2;
+      const ml = Math.hypot(mx, mz) || 1;
+      const ct = Math.cos(tm);
+      const n = normalize3([mx / ml * ct, Math.sin(tm), mz / ml * ct]);
+      if (r1 < 1e-6) {
+        // 顶圈退化成锥尖：用三角形，避免产生零面积的第二个三角形
+        pushTri(V,
+          [cx + c0 * r0, y0, cz + s0 * r0],
+          [cx + c1 * r0, y0, cz + s1 * r0],
+          [cx, y1, cz], n, [0, 0], mat, col);
+      } else {
+        pushQuad(V,
+          [cx + c0 * r0, y0, cz + s0 * r0],
+          [cx + c0 * r1, y1, cz + s0 * r1],
+          [cx + c1 * r1, y1, cz + s1 * r1],
+          [cx + c1 * r0, y0, cz + s1 * r0],
+          n, ZUV, mat, col);
+      }
+    }
+  }
+}
+
+/* 朝向 F 的矩形发光条（车灯用）。P = U×F，保证绕序在两种情况都正确。 */
+function pushBar(V, C, F, halfW, halfH, mat, col) {
+  const P = [F[2], 0, -F[0]];
+  const mk = (sp, su) => [
+    C[0] + P[0] * sp * halfW, C[1] + su * halfH, C[2] + P[2] * sp * halfW,
+  ];
+  pushQuad(V, mk(-1, -1), mk(1, -1), mk(1, 1), mk(-1, 1), F, ZUV, mat, col);
+}
+
+/* 双坡屋顶（人字顶）。ridgeZ 决定屋脊沿 z 还是沿 x。
+   两个斜面 + 两端山墙三角形，正好是一个三棱柱。 */
+function pushGable(V, cx, cz, y0, w, d, h, mat, col, ridgeZ) {
+  if (ridgeZ) {
+    // 屋脊沿 z：屋面朝 ±x 倾斜，山墙在 ±z 两端
+    const x0 = cx - w / 2, x1 = cx + w / 2;
+    const z0 = cz - d / 2, z1 = cz + d / 2;
+    const nW = normalize3([-h, w / 2, 0]);
+    const nE = normalize3([ h, w / 2, 0]);
+    pushQuad(V, [x0, y0, z0], [x0, y0, z1], [cx, y0 + h, z1], [cx, y0 + h, z0],
+             nW, ZUV, mat, col);
+    pushQuad(V, [x1, y0, z1], [x1, y0, z0], [cx, y0 + h, z0], [cx, y0 + h, z1],
+             nE, ZUV, mat, col);
+    pushTri(V, [x0, y0, z0], [x1, y0, z0], [cx, y0 + h, z0], [0, 0, -1], [0, 0], mat, col);
+    pushTri(V, [x1, y0, z1], [x0, y0, z1], [cx, y0 + h, z1], [0, 0,  1], [0, 0], mat, col);
+  } else {
+    // 屋脊沿 x：屋面朝 ±z 倾斜，山墙在 ±x 两端
+    const x0 = cx - w / 2, x1 = cx + w / 2;
+    const z0 = cz - d / 2, z1 = cz + d / 2;
+    const nN = normalize3([0, d / 2, -h]);
+    const nS = normalize3([0, d / 2,  h]);
+    pushQuad(V, [x0, y0, z0], [x1, y0, z0], [x1, y0 + h, cz], [x0, y0 + h, cz],
+             nN, ZUV, mat, col);
+    pushQuad(V, [x1, y0, z1], [x0, y0, z1], [x0, y0 + h, cz], [x1, y0 + h, cz],
+             nS, ZUV, mat, col);
+    pushTri(V, [x1, y0, z0], [x1, y0, z1], [x1, y0 + h, cz], [ 1, 0, 0], [0, 0], mat, col);
+    pushTri(V, [x0, y0, z1], [x0, y0, z0], [x0, y0 + h, cz], [-1, 0, 0], [0, 0], mat, col);
+  }
+}
+
+/* 一栋楼的一段：四面带窗外墙 + 屋顶。拆成函数是为了做退台和裙楼。 */
+function pushTowerBox(V, cx, cz, w, d, y0, y1) {
+  const hw = w / 2, hd = d / 2;
+  const x0 = cx - hw, x1 = cx + hw, z0 = cz - hd, z1 = cz + hd;
+  pushQuad(V, [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1], [0, 0, 1],
+           [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], MAT.WALL);
+  pushQuad(V, [x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0], [0, 0, -1],
+           [[x1, y0], [x0, y0], [x0, y1], [x1, y1]], MAT.WALL);
+  pushQuad(V, [x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [1, 0, 0],
+           [[z1, y0], [z0, y0], [z0, y1], [z1, y1]], MAT.WALL);
+  pushQuad(V, [x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0], [-1, 0, 0],
+           [[z0, y0], [z1, y0], [z1, y1], [z0, y1]], MAT.WALL);
+  pushQuad(V, [x0, y1, z0], [x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [0, 1, 0],
+           [[x0, z0], [x0, z1], [x1, z1], [x1, z0]], MAT.ROOF);
+}
+
+/* ---------- 单栋建筑 ---------- */
+function buildBuilding(V, b) {
+  const { x, z, w, d, h } = b;
+
+  if (b.kind === BLD.VILLA) {
+    /* 别墅：主体 + 坡屋顶 + 烟囱 + 可选耳房 */
+    pushTowerBox(V, x, z, w, d, 0, h);
+    pushGable(V, x, z, h, w + 0.7, d + 0.7, Math.min(w, d) * 0.34,
+              MAT.ROOF, [1.15, 0.72, 0.55], b.ridgeZ);      // 暖色瓦顶
+    if (b.chimney) {
+      const along = b.ridgeZ ? [0, d * 0.26] : [w * 0.26, 0];
+      pushBox(V, x + along[0], h + 1.5, z + along[1], 0.85, 2.8, 0.85,
+              MAT.SOLID, [1.15, 1.05, 0.98]);
+    }
+    if (b.wing) {
+      // 侧面小耳房，打破方盒子的单调
+      const s = 0.36;
+      const ox = b.ridgeZ ? w * 0.52 : 0;
+      const oz = b.ridgeZ ? 0 : d * 0.52;
+      pushTowerBox(V, x + ox, z + oz, w * s, d * s, 0, h * 0.68);
+      pushGable(V, x + ox, z + oz, h * 0.68, w * s + 0.5, d * s + 0.5,
+                Math.min(w, d) * s * 0.34, MAT.ROOF, [1.15, 0.72, 0.55], b.ridgeZ);
+    }
+    return;
+  }
+
+  if (b.kind === BLD.TOWER) {
+    /* 高层：退台 + 冠顶 + 屋顶天线（带航空障碍灯） */
+    if (b.setback) {
+      const h1 = h * 0.46, h2 = h * 0.78;
+      pushTowerBox(V, x, z, w, d, 0, h1);
+      pushTowerBox(V, x, z, w * 0.76, d * 0.76, h1, h2);
+      pushTowerBox(V, x, z, w * 0.54, d * 0.54, h2, h);
+      if (b.crown) {
+        // 四棱锥的角在 x/z 两个方向都伸出半径，必须按短边取，否则窄边会捅出楼外
+        pushPrism(V, x, z, h, h + h * 0.10, Math.min(w, d) * 0.30, 0, 4, MAT.SOLID, [1.1, 1.1, 1.15], false);
+        pushPrism(V, x, z, h + h * 0.10, h + h * 0.30, 0.55, 0, 6, MAT.SOLID,
+                  [1.35, 1.35, 1.4], false);
+        pushBox(V, x, h + h * 0.30, z, 1.1, 1.1, 1.1, MAT.GLOW, [1.0, 0.25, 0.2]);
+      }
+    } else {
+      pushTowerBox(V, x, z, w, d, 0, h);
+      if (b.crown) {
+        pushPrism(V, x, z, h, h + h * 0.26, Math.min(w, d) * 0.16, 0, 6, MAT.SOLID,
+                  [1.35, 1.35, 1.4], false);
+        pushBox(V, x, h + h * 0.26, z, 1.1, 1.1, 1.1, MAT.GLOW, [1.0, 0.25, 0.2]);
+      }
+    }
+    // 屋顶设备
+    pushBox(V, x + w * 0.18, h + 1.4, z - d * 0.18, w * 0.3, 2.8, d * 0.3,
+            MAT.SOLID, [0.95, 0.95, 1.0]);
+    return;
+  }
+
+  if (b.kind === BLD.MID) {
+    /* 中层：裙楼 + 塔身 */
+    if (b.podium) {
+      const ph = Math.min(h * 0.3, 9);
+      pushTowerBox(V, x, z, w, d, 0, ph);
+      pushTowerBox(V, x, z, w * 0.68, d * 0.68, ph, h);
+      // 裙楼顶面外圈女儿墙，让退台更清楚
+      if (b.ledge) {
+        const t = 0.5;
+        pushBox(V, x, ph + t / 2, z - d / 2 + t / 2, w, t, t, MAT.SOLID, [1.05, 1.05, 1.08]);
+        pushBox(V, x, ph + t / 2, z + d / 2 - t / 2, w, t, t, MAT.SOLID, [1.05, 1.05, 1.08]);
+        pushBox(V, x - w / 2 + t / 2, ph + t / 2, z, t, t, d, MAT.SOLID, [1.05, 1.05, 1.08]);
+        pushBox(V, x + w / 2 - t / 2, ph + t / 2, z, t, t, d, MAT.SOLID, [1.05, 1.05, 1.08]);
+      }
+    } else {
+      pushTowerBox(V, x, z, w, d, 0, h);
+    }
+    // 屋顶水箱 / 机房
+    pushBox(V, x - w * 0.2, h + h * 0.035, z + d * 0.2, w * 0.3, h * 0.07 + 1.2, d * 0.3,
+            MAT.SOLID, [1, 1, 1]);
+    return;
+  }
+
+  /* 低层：方盒 + 屋顶设备 + 檐口 */
+  pushTowerBox(V, x, z, w, d, 0, h);
+  if (b.ledge && w > 8 && d > 8) {
+    const t = 0.55;
+    const lh = 0.75;
+    pushBox(V, x, h + lh / 2, z - d / 2 + t / 2, w, lh, t, MAT.SOLID, [1.05, 1.05, 1.08]);
+    pushBox(V, x, h + lh / 2, z + d / 2 - t / 2, w, lh, t, MAT.SOLID, [1.05, 1.05, 1.08]);
+    pushBox(V, x - w / 2 + t / 2, h + lh / 2, z, t, lh, d, MAT.SOLID, [1.05, 1.05, 1.08]);
+    pushBox(V, x + w / 2 - t / 2, h + lh / 2, z, t, lh, d, MAT.SOLID, [1.05, 1.05, 1.08]);
+  }
+  if (w > 9 || d > 9) {
+    pushBox(V, x + w * 0.15, h + 1.1, z - d * 0.15, w * 0.34, 2.2, d * 0.34,
+            MAT.SOLID, [0.95, 0.95, 1.0]);
+  }
+}
+
+function buildCityMesh() {
+  const V = [];
+  for (const b of buildings) buildBuilding(V, b);
+  return V;
+}
+
+/* ---------- 标志性建筑 ---------- */
+const STONE = [1.25, 1.22, 1.18];
+const GOLD  = [1.9, 1.42, 0.55];
+
+function buildLandmarks(V) {
+  for (const L of LANDMARKS) {
+    const { x, z, type } = L;
+
+    if (type === 'tower') {
+      // 电视塔：锥形塔身 -> 观景盘 -> 细颈 -> 针状天线
+      pushPrism(V, x, z, 0, 96, 6.4, 3.6, 8, MAT.SOLID, STONE, false);
+      pushPrism(V, x, z, 96, 104, 5.2, 10.6, 12, MAT.SOLID, STONE, false);
+      pushPrism(V, x, z, 104, 116, 10.6, 9.6, 12, MAT.SOLID, [1.05, 1.05, 1.1], true);
+      pushPrism(V, x, z, 116, 152, 3.0, 1.9, 8, MAT.SOLID, STONE, false);
+      pushPrism(V, x, z, 152, 176, 1.1, 0.0, 6, MAT.SOLID, [1.6, 1.6, 1.65], false);
+      // 观景盘外圈的灯带 + 塔顶航空障碍灯
+      pushPrism(V, x, z, 117.5, 119.5, 9.9, 9.9, 12, MAT.GLOW, [1.0, 0.72, 0.35], false);
+      pushBox(V, x, 178, z, 1.6, 1.6, 1.6, MAT.GLOW, [1.0, 0.25, 0.2]);
+      L.shadow = { w: 21.2, d: 21.2, h: 176 };
+      L.h = 179;
+
+    } else if (type === 'pyramid') {
+      // 金字塔：四棱锥 + 发光顶
+      const r = 9.3, h = 34;
+      pushPrism(V, x, z, 0, h, r, 0, 4, MAT.SOLID, [1.35, 1.28, 1.05], false);
+      pushPrism(V, x, z, h - 2.5, h + 2.6, 1.5, 0, 4, MAT.GLOW, GOLD, false);
+      // 底座台阶
+      pushPrism(V, x, z, 0, 1.6, r * 1.18, r * 1.12, 4, MAT.SOLID, [0.95, 0.92, 0.86], true);
+      L.shadow = { w: r * 2.36, d: r * 2.36, h: h + 3 };
+      L.h = h + 3;
+
+    } else if (type === 'dome') {
+      // 穹顶大殿：环形基座 + 金顶（颜色偏暖，夜里灯带一圈很显眼）
+      const ro = LOT / 2 - 0.2, ri = ro - 1.1, drumH = 20;
+      pushPrism(V, x, z, 0, drumH, ro, ri, 16, MAT.SOLID, [1.05, 1.04, 1.02], false);
+      pushDome(V, x, z, drumH, ri, 6, 16, MAT.SOLID, [1.30, 0.98, 0.46]);
+      // 环形灯带
+      pushPrism(V, x, z, drumH + 0.2, drumH + 1.6, ri + 0.05, ri + 0.05, 16,
+                MAT.GLOW, [0.85, 0.92, 1.0], false);
+      L.shadow = { w: ro * 2, d: ro * 2, h: drumH + ri };
+      L.h = drumH + ri;
+
+    } else if (type === 'spire') {
+      // 玻璃尖塔：锥形幕墙楼（带窗）+ 发光冠
+      const h = 210, rb = 11.0;
+      pushPrism(V, x, z, 0, h * 0.72, rb, 7.4, 4, MAT.WALL, [1, 1, 1], false);
+      pushPrism(V, x, z, h * 0.72, h, 7.4, 1.2, 4, MAT.WALL, [1, 1, 1], false);
+      pushPrism(V, x, z, h, h + 16, 1.6, 0, 6, MAT.GLOW, [1.0, 0.86, 0.5], false);
+      pushPrism(V, x, z, h * 0.70, h * 0.73, 11.0, 8.4, 4, MAT.GLOW, [0.6, 0.85, 1.0], false);
+      L.shadow = { w: rb * 2, d: rb * 2, h: h + 16 };
+      L.h = h + 16;
+    }
+  }
+  return V;
+}
+
+/* ---------- 树木 ----------
+   院子里用「小树」（单锥，便宜），公园和河岸用「大树」（双锥，有体积感）。 */
+function pushTree(V, x, z, h, r, rnd, small) {
+  const TRUNK = [0.42, 0.31, 0.21];
+  pushBox(V, x, h * 0.30, z, 0.7, h * 0.6, 0.7, MAT.FOLIAGE, TRUNK);
+  const g = 0.62 + rnd() * 0.45;
+  const green = [g * 0.42, g * 0.86, g * 0.48];
+  if (small) {
+    pushPrism(V, x, z, h * 0.42, h * 1.15, r, 0, 5, MAT.FOLIAGE, green, false);
+  } else {
+    pushPrism(V, x, z, h * 0.45, h * 0.92, r, r * 0.35, 6, MAT.FOLIAGE, green, true);
+    pushPrism(V, x, z, h * 0.80, h * 1.25, r * 0.72, 0, 6, MAT.FOLIAGE,
+              [green[0] * 1.14, green[1] * 1.14, green[2] * 1.14], false);
+  }
+}
+
+function buildTrees(V, rnd) {
+  const spots = [];        // [x, z, 尺寸]  尺寸 0=小树 1=大树
+  // 公园里成片种树
+  for (const p of parks) {
+    const n = 5 + ((rnd() * 5) | 0);
+    for (let i = 0; i < n; i++) {
+      spots.push([p.x + (rnd() - 0.5) * LOT * 0.82, p.z + (rnd() - 0.5) * LOT * 0.82, 1]);
+    }
+  }
+  // 河岸沿线也种一排，软化水陆交界
+  for (let z = -GRID * BLOCK; z <= GRID * BLOCK; z += 17) {
+    const rx = riverCenterX(z);
+    for (const s of [-1, 1]) {
+      const x = rx + s * (RIVER.halfW + RIVER.bank * 0.55);
+      if (Math.abs(x) > GRID * BLOCK + 20) continue;
+      spots.push([x, z + (rnd() - 0.5) * 6, 1]);
+    }
+  }
+  // 别墅院子：种在四角，避开房子本体
+  for (const g of gardens) {
+    const n = 1 + ((rnd() * 3) | 0);
+    for (let i = 0; i < n; i++) {
+      const a = rnd() * Math.PI * 2;
+      const rad = LOT * (0.30 + rnd() * 0.16);
+      spots.push([g.x + Math.cos(a) * rad, g.z + Math.sin(a) * rad, 0]);
+    }
+  }
+
+  for (const [x, z, big] of spots) {
+    const h = big ? 5.5 + rnd() * 5.5 : 3.6 + rnd() * 2.6;
+    const r = h * (big ? 0.30 + rnd() * 0.10 : 0.26 + rnd() * 0.08);
+    pushTree(V, x, z, h, r, rnd, !big);
+  }
+  cityStats.trees = spots.length;
+  return V;
+}
+
+/* ---------- 桥梁 ---------- */
+const ROAD_HALF = BLOCK * ROAD;      // 道路半宽 8.8m
+const BRIDGE_H  = 3.4;               // 桥面拱高
+
+/* 采样找出道路跨水的区间（k 为道路标识，axis/coord 见 buildRoads） */
+function findWaterSpans(axis, coord) {
+  const lim = GRID * BLOCK + 60, step = 5;
+  const out = [];
+  let cur = null;
+  for (let s = -lim; s <= lim; s += step) {
+    const over = axis === 'z'
+      ? Math.abs(coord - riverCenterX(s)) < RIVER.halfW
+      : Math.abs(s - riverCenterX(coord)) < RIVER.halfW;
+    if (over) { if (!cur) cur = [s, s]; else cur[1] = s; }
+    else if (cur) { out.push(cur); cur = null; }
+  }
+  if (cur) out.push(cur);
+  return out;
+}
+
+/* 桥面在道路坐标 s 处的高度（拱形）。车辆也用它，保证车贴着桥走。 */
+function bridgeHeightAt(spans, s) {
+  for (const [a, b] of spans) {
+    const s0 = a - 9, s1 = b + 9;           // 比水面区间多出两端的引桥
+    if (s > s0 && s < s1) {
+      const t = (s - s0) / (s1 - s0);
+      return Math.sin(Math.PI * t) * BRIDGE_H;
+    }
+  }
+  return 0;
+}
+
+function buildBridges(V, roadList) {
+  const DECK = [1.10, 1.08, 1.05];
+  const RAIL = [0.92, 0.90, 0.88];
+  let count = 0;
+
+  for (const road of roadList) {
+    const spans = road.spans;
+    if (!spans || !spans.length) continue;
+    count += spans.length;
+
+    const along = road.axis === 'z';
+    const TH = 1.5;                     // 桥体厚度
+    const RW = ROAD_HALF;               // 桥面半宽
+    // 沿道路方向的坐标 -> 世界坐标
+    const W = (s, off, y) => along ? [road.coord + off, y, s] : [s, y, road.coord + off];
+
+    for (const [a, b] of spans) {
+      const s0 = a - 9, s1 = b + 9, seg = 12;
+      const yAt = t => Math.sin(Math.PI * t) * BRIDGE_H;
+
+      for (let i = 0; i < seg; i++) {
+        const t0 = i / seg, t1 = (i + 1) / seg;
+        const p0 = lerp(s0, s1, t0), p1 = lerp(s0, s1, t1);
+        const y0 = yAt(t0), y1 = yAt(t1);
+
+        // 桥面（顶面）
+        pushQuad(V, W(p0, -RW, y0), W(p1, -RW, y1), W(p1, RW, y1), W(p0, RW, y0),
+                 [0, 1, 0], ZUV, MAT.SOLID, DECK);
+        // 两侧腹板
+        for (const sd of [-1, 1]) {
+          const n = along ? [sd, 0, 0] : [0, 0, sd];
+          pushQuad(V, W(p0, sd * RW, y0), W(p1, sd * RW, y1),
+                      W(p1, sd * RW, y1 - TH), W(p0, sd * RW, y0 - TH),
+                   n, ZUV, MAT.SOLID, RAIL);
         }
-    </script>
-
-    <!-- 嵌入 terminal.js -->
-    <script>
-        // 终端系统
-        const terminal = {
-            initialized: false,
-            history: [],
-            historyIndex: -1,
-
-            init() {
-                if (this.initialized) return;
-
-                this.setupTerminal();
-                this.addWelcomeMessage();
-                this.setupEventListeners();
-
-                this.initialized = true;
-            },
-
-            setupTerminal() {
-                const terminalBody = document.getElementById('terminalBody');
-                // 清空历史残留，但保留滚动条容器结构
-                if (terminalBody) {
-                    terminalBody.innerHTML = '';
-                    this.addInputLine(); // 确保始终有一个输入行
-                }
-            },
-
-            addWelcomeMessage() {
-                const welcomeMsg = `
-    █████╗ ███╗   ██╗ ██████╗ ███████╗██╗      ██████╗ ██████╗ ██████╗ ██╗   ██╗███████╗████████╗ █████╗ ██╗     
-    ██╔══██╗████╗  ██║██╔════╝ ██╔════╝██║     ██╔════╝██╔═══██╗██╔══██╗╚██╗ ██╔╝██╔════╝╚══██╔══╝██╔══██╗██║     
-    ███████║██╔██╗ ██║██║  ███╗█████╗  ██║     ██║     ██║   ██║██████╔╝ ╚████╔╝ █████╗     ██║   ███████║██║     
-    ██╔══██║██║╚██╗██║██║   ██║██╔══╝  ██║     ██║     ██║   ██║██╔══██╗  ╚██╔╝  ██╔══╝     ██║   ██╔══██║██║     
-    ██║  ██║██║ ╚████║╚██████╔╝███████╗███████╗╚██████╗╚██████╔╝██║  ██║   ██║   ███████╗   ██║   ██║  ██║███████╗
-    ╚═╝  ╚═╝╚═╝  ╚═══╝ ╚═════╝ ╚══════╝╚══════╝ ╚═════╝ ╚═════╝ ╚═╝  ╚═╝   ╚═╝   ╚══════╗   ╚═╝   ╚═╝  ╚═╝╚══════╝
-                                                                                        v2.0.0
-                `;
-                this.addOutput(welcomeMsg);
-                this.addOutput('输入 "help" 查看可用命令');
-            },
-
-            setupEventListeners() {
-                document.addEventListener('click', () => {
-                    // 确保在点击任何地方时尝试聚焦终端输入框，提供更好的用户体验
-                    const input = document.querySelector('.terminal-input:last-child');
-                    if (input) this.focusInput();
-                });
-
-                // 终端控制按钮
-                document.querySelectorAll('.terminal-control').forEach(control => {
-                    control.addEventListener('click', (e) => {
-                        e.stopPropagation();
-                        this.handleControl(control.dataset.action);
-                    });
-                });
-            },
-
-            handleControl(action) {
-                const terminalWrapper = document.querySelector('.terminal');
-                if (!terminalWrapper) return;
-
-                switch(action) {
-                    case 'close':
-                        this.addOutput('\n[SYSTEM] 终端已关闭。');
-                        // 在实际应用中，这里应该销毁终端实例
-                        break;
-                    case 'minimize':
-                        this.addOutput('\n[SYSTEM] 终端已最小化。');
-                        terminalWrapper.style.display = 'none'; // 简化处理为隐藏
-                        break;
-                    case 'maximize':
-                        this.addOutput('\n[SYSTEM] 终端已最大化。');
-                        terminalWrapper.style.width = '100%'; // 简化处理为全宽显示
-                        terminalWrapper.style.height = 'calc(100vh - 250px)';
-                        break;
-                }
-            },
-
-            addInputLine() {
-                const terminalBody = document.getElementById('terminalBody');
-                if (!terminalBody) return;
-
-                const inputLine = document.createElement('div');
-                inputLine.className = 'terminal-line';
-                // 使用contenteditable来模拟输入，更接近终端体验
-                inputLine.innerHTML = `
-                    <span class="terminal-prompt">admin@angelcrystal:~$</span>
-                    <span class="terminal-input" contenteditable="true"></span >
-                `;
-
-                terminalBody.appendChild(inputLine);
-                this.setupInputEvents(inputLine);
-                this.focusInput();
-            },
-
-            setupInputEvents(inputLine) {
-                const input = inputLine.querySelector('.terminal-input');
-
-                // 允许输入富文本，但我们主要处理纯文本逻辑
-                input.addEventListener('keydown', (e) => {
-                    switch(e.key) {
-                        case 'Enter':
-                            e.preventDefault();
-                            this.processCommand(input.textContent.trim());
-                            input.textContent = '';
-                            break;
-                        case 'ArrowUp':
-                            e.preventDefault();
-                            this.navigateHistory(-1);
-                            break;
-                        case 'ArrowDown':
-                            e.preventDefault();
-                            this.navigateHistory(1);
-                            break;
-                        case 'Tab':
-                            e.preventDefault();
-                            this.autoComplete(input);
-                            break;
-                    }
-                });
-
-                // 确保内容是纯文本，防止用户粘贴HTML标签破坏终端外观
-                input.addEventListener('input', () => {
-                    let text = input.textContent;
-                    if (text.includes('<') || text.includes('>')) {
-                        // 简单清理 HTML 字符为实体
-                        const cleanText = text.replace(/</g, '&lt;').replace(/>/g, '&gt;');
-                        input.textContent = cleanText;
-                    }
-                });
-            },
-
-            focusInput() {
-                const input = document.querySelector('.terminal-input:last-child');
-                if (input) {
-                    // 聚焦输入区域
-                    input.focus();
-
-                    // 将光标移动到末尾，以便用户立即开始输入
-                    document.execCommand('selectAll', false, null); // 全选内容（如果有）
-                    const range = document.createRange();
-                    range.selectNodeContents(input);
-                    const selection = window.getSelection();
-                    selection.removeAllRanges();
-                    selection.addRange(range);
-                }
-            },
-
-            processCommand(command) {
-                if (!command || command.toLowerCase() === 'help') return; // 如果是help，让它自己处理
-
-                // 添加到历史记录
-                this.history.push(command);
-                this.historyIndex = this.history.length;
-
-                // 显示命令
-                this.addCommandLine(command);
-
-                // 处理命令
-                const result = this.executeCommand(command);
-                this.addOutput(result);
-
-                // 添加新的输入行（这是关键，终端需要新的一行等待下一次输入）
-                this.addInputLine();
-
-                // 滚动到底部
-                this.scrollToBottom();
-            },
-
-            addCommandLine(command) {
-                const terminalBody = document.getElementById('terminalBody');
-                if (!terminalBody) return;
-                const commandLine = document.createElement('div');
-                commandLine.className = 'terminal-line';
-                // 命令行使用不同的样式来区分输入和输出
-                commandLine.innerHTML = `
-                    <span class="terminal-prompt">admin@angelcrystal:~$</span>
-                    <span class="terminal-command">${command}</span>
-                `;
-
-                terminalBody.appendChild(commandLine);
-            },
-
-            addOutput(content, type = 'normal') {
-                const terminalBody = document.getElementById('terminalBody');
-                if (!terminalBody) return;
-
-                const output = document.createElement('div');
-                output.className = `terminal-output ${type}`;
-                // 使用 innerHTML 以支持换行和富文本（如ASCII艺术）
-                output.innerHTML = content.replace(/\n/g, '<br>');
-
-                terminalBody.appendChild(output);
-            },
-
-            executeCommand(command) {
-                const cmd = command.toLowerCase().trim();
-
-                switch(cmd) {
-                    case 'help':
-                        return `[INFO] 可用命令:
-  help     - 显示帮助信息 (当前)`;
-                        return `可用命令:
-  help     - 显示帮助信息
-  about    - 显示系统信息
-  clear    - 清空终端屏幕
-  time     - 显示当前时间
-  theme <color> - 切换主题 (blue/red)
-  version  - 显示版本信息
-  history  - 显示命令历史`;
-
-                    case 'about':
-                        return `[SYSTEM] AngelCrystal Terminal v2.0\n\nAngelCrystal 是一个高级管理系统，专为高效控制和管理设计。它采用了先进的Web技术构建。\n\n开发团队:\n  - TheronVaux: UI设计，核心模块开发和系统集成\n  - InfinitySKY: UI/UX设计，用户界面和交互体验\n  - SHENGYUE: 后端开发工程师\n\n版本: 2.0.0\n许可: MIT 开源协议`;
-
-                    case 'clear':
-                        this.clearTerminal();
-                        return '';
-
-                    case 'time':
-                        return `[SYSTEM] 当前系统时间是: ${new Date().toLocaleString('zh-CN')}`;
-
-                    case 'theme blue':
-                        app.switchTheme('blue');
-                        return '[SUCCESS] 主题已切换为蓝色主题。';
-
-                    case 'theme red':
-                        app.switchTheme('red');
-                        return '[SUCCESS] 主题已切换为红色主题。';
-
-                    case 'version':
-                        return `[INFO] AngelCrystal 版本信息: v2.0.0`;
-
-                    case 'history':
-                        if (this.history.length === 0) {
-                            return '[WARN] 没有命令历史记录。';
-                        } else {
-                            let output = '';
-                            this.history.forEach((cmd, index) => {
-                                output += `${index + 1}. ${cmd}\n`;
-                            });
-                            return output;
-                        }
-
-                    default:
-                        return `[ERROR] 命令未找到: "${command}"。输入 'help' 查看可用命令。\n\n使用方法示例: help | about | theme blue`;
-                }
-            },
-
-            clearTerminal() {
-                const terminalBody = document.getElementById('terminalBody');
-                if (terminalBody) {
-                    // 保持历史记录，只清空显示内容，然后重新添加欢迎消息
-                    this.history = []; // 为了模拟完全刷新，这里也清除内部记录
-                    this.addWelcomeMessage();
-                }
-            },
-
-            navigateHistory(direction) {
-                if (this.history.length === 0) return;
-
-                // 计算新索引，确保在历史范围之内
-                const newIndex = this.historyIndex + direction;
-                this.historyIndex = Math.max(-1, Math.min(this.history.length - 1, newIndex));
-
-                const input = document.querySelector('.terminal-input:last-child');
-                if (input && this.historyIndex !== -1) {
-                    input.textContent = this.history[this.historyIndex];
-                    // 聚焦后，模拟光标在末尾（可选）
-                    setTimeout(() => this.focusInput(), 50);
-                } else if (input) {
-                     input.textContent = ''; // 如果超出范围，清空输入框
-                }
-            },
-
-            autoComplete(input) {
-                const commands = ['help', 'about', 'clear', 'time', 'theme', 'version', 'history'];
-                const currentText = input.textContent.toLowerCase();
-
-                // 查找匹配的命令
-                let match = commands.find(cmd => cmd.startsWith(currentText));
-                if (match) {
-                    input.textContent = match;
-                } else if (currentText.length > 0) {
-                    // 如果找不到精确匹配，提供建议（可选）
-                    const suggestions = commands.filter(c => c.startsWith(currentText));
-                    console.log("Suggestions:", suggestions);
-                }
-            },
-
-            scrollToBottom() {
-                const terminalBody = document.getElementById('terminalBody');
-                if (terminalBody) {
-                    terminalBody.scrollTop = terminalBody.scrollHeight;
-                }
-            }
-        };
-    </script>
-
-
-    <!-- 嵌入 main.js -->
-    <script>
-        // 主应用类
-        class AngelCrystalApp {
-            constructor() {
-                this.currentLang = 'zh-CN';
-                this.currentTheme = 'blue';
-                this.currentFeatures = [];
-                this.isLoggedIn = false;
-
-                this.init();
-            }
-
-            init() {
-                this.loadConfig();
-                this.setupEventListeners();
-                this.applyLanguage();
-                this.applyTheme();
-
-                if (this.isLoggedIn) {
-                    this.showMainUI();
-                }
-            }
-
-            // 配置管理
-            loadConfig() {
-                // 加载语言设置
-                const savedLang = localStorage.getItem('systemLanguage');
-                if (savedLang && langPack[savedLang]) {
-                    this.currentLang = savedLang;
-                }
-
-                // 加载主题设置
-                const savedTheme = localStorage.getItem('systemTheme');
-                if (savedTheme) {
-                    this.currentTheme = savedTheme;
-                }
-
-                // 加载功能库配置
-                const savedFeatures = localStorage.getItem('featureConfig');
-                if (savedFeatures) {
-                    try {
-                        this.currentFeatures = JSON.parse(savedFeatures);
-                    } catch (e) {
-                        console.error('解析功能配置失败，使用默认配置', e);
-                        this.currentFeatures = [...defaultFeatures];
-                    }
-                } else {
-                    // 确保加载时使用一份深拷贝的默认值
-                    this.currentFeatures = defaultFeatures.map(f => ({ ...f }));
-                }
-
-                // 检查登录状态
-                this.isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
-            }
-
-            saveConfig() {
-                localStorage.setItem('systemLanguage', this.currentLang);
-                localStorage.setItem('systemTheme', this.currentTheme);
-                localStorage.setItem('featureConfig', JSON.stringify(this.currentFeatures));
-            }
-
-            // 事件监听器设置
-            setupEventListeners() {
-                // 登录相关
-                document.getElementById('loginBtn').addEventListener('click', () => this.checkLogin());
-                document.getElementById('password').addEventListener('keypress', (e) => {
-                    if (e.key === 'Enter') this.checkLogin();
-                });
-
-                // 导航
-                document.querySelectorAll('.nav-button').forEach(btn => {
-                    btn.addEventListener('click', (e) => {
-                        this.switchPage(e.target.dataset.page);
-                    });
-                });
-
-                // 日志相关
-                document.getElementById('addLogBtn').addEventListener('click', () => this.addLog());
-                document.getElementById('logInput').addEventListener('keypress', (e) => {
-                    if (e.key === 'Enter') this.addLog();
-                });
-
-                // 设置相关
-                this.setupSettingsListeners();
-            }
-
-            setupSettingsListeners() {
-                // 主题切换
-                document.querySelectorAll('.theme-option').forEach(option => {
-                    option.addEventListener('click', () => {
-                        this.switchTheme(option.dataset.theme);
-                    });
-                });
-
-                // 背景切换
-                document.querySelectorAll('.background-option').forEach(option => {
-                    option.addEventListener('click', (e) => {
-                        const type = option.dataset.background;
-                        if (type === 'custom') {
-                            document.getElementById('bgUpload').click();
-                        } else {
-                            this.switchBackground(type);
-                        }
-                    });
-                });
-
-                // 语言切换
-                document.querySelectorAll('.lang-option').forEach(option => {
-                    option.addEventListener('click', () => {
-                        this.switchLanguage(option.dataset.lang);
-                    });
-                });
-
-                // 功能库配置
-                document.querySelector('.feature-header').addEventListener('click', (e) => {
-                    const header = e.currentTarget;
-                    this.toggleFeatureConfig(header);
-                });
-
-                document.getElementById('saveConfigBtn').addEventListener('click', () => this.saveFeatureConfig());
-                document.getElementById('resetConfigBtn').addEventListener('click', () => this.resetFeatureConfig());
-
-                // 背景上传
-                document.getElementById('bgUpload').addEventListener('change', (e) => {
-                    this.uploadBackground(e);
-                });
-            }
-
-            // 登录功能
-            checkLogin() {
-                const ADMIN_ID = "Admin";
-                const ADMIN_PW = "123";
-                const btn = document.getElementById('loginBtn');
-
-                const adminId = document.getElementById("adminId").value;
-                const password = document.getElementById("password").value;
-
-                if(adminId === ADMIN_ID && password === ADMIN_PW) {
-                    this.isLoggedIn = true;
-                    localStorage.setItem('isLoggedIn', 'true');
-                    this.showMainUI();
-                } else {
-                    this.showLoginError(btn);
-                }
-            }
-
-            showLoginError(btn) {
-                const originalText = btn.innerHTML;
-                // 使用当前语言显示错误信息
-                btn.innerHTML = langPack[this.currentLang]['login.accessDenied'];
-                btn.style.background = "#d90000";
-
-                setTimeout(() => {
-                    btn.innerHTML = originalText;
-                    btn.style.background = '';
-                }, 2000);
-            }
-
-            showMainUI() {
-                document.getElementById("loginPanel").style.display = "none";
-                document.getElementById("mainPanel").style.display = "block";
-
-                // 初始化各种组件
-                particles.init(); // particles.js 依赖于 DOM 加载
-                this.startClocks();
-                this.updateGreeting();
-                this.renderFeatureGrid();
-                terminal.init(); // terminal.js 依赖于 DOM 加载
-
-                // 切换到主页
-                this.switchPage('intro');
-            }
-
-            // 页面切换
-            switchPage(page) {
-                // 更新导航按钮状态
-                document.querySelectorAll('.nav-button').forEach(btn => {
-                    btn.classList.toggle('active', btn.dataset.page === page);
-                });
-
-                // 切换页面内容 (使用 classlist/display 来触发 CSS 动画)
-                document.querySelectorAll('.page-section').forEach(section => {
-                    const isActive = section.id === `${page}Page`;
-                    section.classList.toggle('active', isActive);
-                    // 防止元素在被隐藏后继续进行过渡（可选优化）
-                    if (!isActive) {
-                         // 强制重新渲染，确保动画重置
-                        setTimeout(() => section.style.animation = 'none', 50);
-                    } else {
-                        section.style.animation = 'fadeIn 0.5s ease-out';
-                    }
-                });
-
-                // 特殊页面处理
-                if (page === 'settings') {
-                    this.renderFeatureConfigForm();
-                    // 确保在进入设置页时配置面板是默认展开的（如果需要）
-                    const configContent = document.getElementById('featureConfigContent');
-                     if(configContent) {
-                        configContent.classList.remove('collapsed');
-                        document.querySelector('.feature-header .toggle-icon').textContent = '▼';
-                    }
-
-                }
-            }
-
-            // 时间相关功能
-            startClocks() {
-                this.updateTime();
-                this.updateBigClock();
-                setInterval(() => {
-                    this.updateTime();
-                    this.updateBigClock();
-                }, 1000);
-            }
-
-            updateTime() {
-                const now = new Date();
-                // 注意：这里使用中文本地化格式，与日志保持一致
-                const timeString = now.toLocaleTimeString('zh-CN', {
-                    hour12: false,
-                    hour: '2-digit',
-                    minute: '2-digit',
-                    second: '2-digit'
-                });
-                document.getElementById('timeDisplay').textContent = timeString;
-            }
-
-            updateBigClock() {
-                const now = new Date();
-                const bigClock = document.getElementById('bigClock');
-                const bigDate = document.getElementById('bigDate');
-
-                // 更新时间 (纯数字格式)
-                const timeString = now.toLocaleTimeString('zh-CN', {
-                    hour12: false,
-                    hour: '2-digit',
-                    minute: '2-digit',
-                    second: '2-digit'
-                });
-                bigClock.textContent = timeString;
-
-                // 更新日期 (中文格式)
-                const weekdays = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
-                const dateString = `${now.getFullYear()}年${String(now.getMonth() + 1).padStart(2, '0')}月${String(now.getDate()).padStart(2, '0')}日 ${weekdays[now.getDay()]}`;
-                bigDate.textContent = dateString;
-            }
-
-            updateGreeting() {
-                const greeting = document.getElementById('greeting');
-                const now = new Date();
-                const hour = now.getHours();
-
-                let greetingText = '';
-
-                if (hour >= 5 && hour < 12) {
-                    greetingText = '早上好';
-                } else if (hour >= 12 && hour < 14) {
-                    greetingText = '中午好';
-                } else if (hour >= 14 && hour < 18) {
-                    greetingText = '下午好';
-                } else if (hour >= 18 && hour < 24) {
-                    greetingText = '晚上好';
-                } else {
-                    greetingText = '夜深了';
-                }
-
-                greetingText += '，管理员';
-                greeting.textContent = greetingText;
-            }
-
-            // 语言功能
-            applyLanguage() {
-                // 更新所有带有data-lang-key属性的元素
-                const elements = document.querySelectorAll('[data-lang-key]');
-                elements.forEach(el => {
-                    const key = el.getAttribute('data-lang-key');
-                    if (langPack[this.currentLang][key]) {
-                        // 对于文本内容替换，但如果它是部分内容的容器（如 status-time 的 span），需要单独处理。
-                         let content = el.textContent;
-
-                         // 尝试找到一个占位符或特定子元素进行局部更新
-                         if (el.id === 'statusTimeWrapper') { // 特殊处理时间标签的容器
-                            el.previousElementSibling.textContent = langPack[this.currentLang][key];
-                            return;
-                        }
-
-                        // 默认文本内容替换
-                        el.textContent = langPack[this.currentLang][key];
-                    }
-                });
-
-                // 更新所有带有data-lang-key-placeholder属性的元素
-                const placeholders = document.querySelectorAll('[data-lang-key-placeholder]');
-                placeholders.forEach(el => {
-                    const key = el.getAttribute('data-lang-key-placeholder');
-                    if (langPack[this.currentLang][key]) {
-                        el.placeholder = langPack[this.currentLang][key];
-                    }
-                });
-
-                // 更新语言选择按钮状态
-                document.querySelectorAll('.lang-option').forEach(option => {
-                    option.classList.toggle('active', option.dataset.lang === this.currentLang);
-                });
-            }
-
-            switchLanguage(lang) {
-                if (lang === this.currentLang) return;
-
-                this.currentLang = lang;
-                this.saveConfig();
-                this.applyLanguage();
-
-                // 添加语言切换日志，注意需要根据新语言获取正确的字符串
-                const switchLogContent = langPack[this.currentLang]['lang.switchLog'] + (lang === 'zh-CN' ? '简体中文' : 'English');
-                this.addSystemLog(switchLogContent);
-            }
-
-            // 主题功能
-            applyTheme() {
-                document.body.setAttribute('data-theme', this.currentTheme);
-
-                // 更新主题选择按钮状态
-                document.querySelectorAll('.theme-option').forEach(option => {
-                    option.classList.toggle('active', option.dataset.theme === this.currentTheme);
-                });
-            }
-
-            switchTheme(theme) {
-                if (theme === this.currentTheme) return;
-
-                this.currentTheme = theme;
-                this.saveConfig();
-                this.applyTheme();
-
-                // 添加主题切换日志
-                const themeNameKey = theme === 'blue' ? 'settings.blueTheme' : 'settings.redTheme';
-                const themeName = langPack[this.currentLang][themeNameKey];
-
-                this.addSystemLog(`主题已切换为: ${themeName}`);
-            }
-
-            // 背景功能
-            switchBackground(type) {
-                let backgroundUrl = '';
-                let bgNameKey;
-
-                if (type === 'default') {
-                    backgroundUrl = '';
-                    bgNameKey = 'settings.defaultBg';
-                } else if (type === 'space') {
-                    backgroundUrl = 'url(https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=1350&q=80)';
-                    bgNameKey = 'settings.spaceBg';
-                } else if (type === 'cyber') {
-                    backgroundUrl = 'url(https://images.unsplash.com/photo-1516245834216-c4e5e3aff77e?auto=format&fit=crop&w=1350&q=80)';
-                    bgNameKey = 'settings.cyberBg';
-                } else {
-                    return;
-                }
-
-                document.body.style.backgroundImage = backgroundUrl;
-                // 存储背景的样式字符串，而不是URL（对于纯色或无图）
-                localStorage.setItem('customBackground', type === 'default' ? '' : backgroundUrl);
-
-
-                // 更新粒子显示 (重新初始化确保颜色和尺寸适应新背景)
-                particles.init();
-
-                // 更新背景选择按钮状态
-                document.querySelectorAll('.background-option').forEach(option => {
-                    option.classList.toggle('active', option.dataset.background === type);
-                });
-
-                // 添加背景切换日志
-                const bgName = langPack[this.currentLang][bgNameKey];
-                this.addSystemLog(langPack[this.currentLang]['log.bgChanged'] + bgName);
-            }
-
-            uploadBackground(event) {
-                const file = event.target.files[0];
-                if (file) {
-                    const reader = new FileReader();
-                    reader.onload = (e) => {
-                        const url = `url(${e.target.result})`;
-                        document.body.style.backgroundImage = url;
-                        localStorage.setItem('customBackground', url);
-                        particles.init();
-
-                        // 更新背景选择按钮状态，强制选中 custom 选项
-                        document.querySelectorAll('.background-option').forEach(option => {
-                            option.classList.toggle('active', option.dataset.background === 'custom');
-                        });
-
-                        this.addSystemLog(langPack[this.currentLang]['log.bgChanged'] + langPack[this.currentLang]['settings.uploadBg']);
-                    };
-                    reader.readAsDataURL(file);
-                }
-            }
-
-            // 日志功能
-            addLog() {
-                const logInput = document.getElementById('logInput');
-                const logContent = logInput.value.trim();
-
-                if (logContent === '') {
-                    this.showInputError(logInput, langPack[this.currentLang]['log.emptyWarning']);
-                    return;
-                }
-
-                const now = new Date();
-                // 使用完整本地化时间，与终端保持一致的风格（但此处用中文全格式）
-                const timeString = now.toLocaleString('zh-CN');
-
-                this.addLogEntry(timeString, logContent, 'user');
-                logInput.value = '';
-
-                this.showInputSuccess(logInput);
-            }
-
-            addSystemLog(content) {
-                const now = new Date();
-                // 使用完整本地化时间
-                const timeString = now.toLocaleString('zh-CN');
-                this.addLogEntry(timeString, content, 'system');
-            }
-
-            addLogEntry(time, content, type = 'user') {
-                const logListContainer = (type === 'user' ? document.getElementById('logList') : document.getElementById('updateLogList'));
-                if (!logListContainer) return;
-
-
-                const logEntry = document.createElement('div');
-                // 根据类型添加不同的类名，以便CSS区分颜色和删除按钮的显示
-                logEntry.className = `log-entry ${type}-log`;
-
-                let deleteButtonHtml = type === 'user' ? '<div class="delete-log">×</div>' : '';
-
-                logEntry.innerHTML = `
-                    <div class="log-header">
-                        <strong style="color: ${type === 'user' ? 'var(--primary-color)' : 'var(--secondary-color)'}">${type === 'user' ? langPack[this.currentLang]['logs.admin'] : langPack[this.currentLang]['logs.system']}</strong>
-                        <span class="log-time">${time}</span>
-                    </div >
-                    <div class="log-content">
-                        ${content.replace(/\n/g, '<br>')}
-                    </div>
-                    ${deleteButtonHtml}
-                `;
-
-                if (type === 'user') {
-                    const deleteBtn = logEntry.querySelector('.delete-log');
-                    deleteBtn.addEventListener('click', (e) => this.deleteLog(e));
-                }
-
-                // 插入到顶部，实现时间倒叙效果
-                logListContainer.prepend(logEntry);
-            }
-
-            deleteLog(event) {
-                const logEntry = event.target.closest('.log-entry');
-                if (logEntry) {
-                    logEntry.style.opacity = '0';
-                    logEntry.style.transform = 'translateX(-100px)'; // 从左侧飞出
-                    logEntry.style.transition = 'opacity 0.3s, transform 0.3s';
-
-                    setTimeout(() => {
-                        logEntry.remove();
-                    }, 300);
-                }
-            }
-
-
-            showInputError(input, message) {
-                // 视觉反馈：红色边框和阴影
-                input.style.borderColor = 'var(--danger-color)';
-                input.style.boxShadow = '0 0 15px rgba(255, 50, 50, 0.5)';
-
-                setTimeout(() => {
-                    // 清除样式，但保持原始的焦点状态不变（如果之前有）
-                    input.style.borderColor = '';
-                    input.style.boxShadow = '';
-                }, 2000);
-
-                console.warn(`[Input Error]: ${message}`);
-            }
-
-            showInputSuccess(input) {
-                 // 视觉反馈：绿色边框和阴影
-                input.style.borderColor = 'var(--success-color)';
-                input.style.boxShadow = '0 0 15px rgba(0, 255, 136, 0.5)';
-
-                setTimeout(() => {
-                    // 清除样式
-                    input.style.borderColor = '';
-                    input.style.boxShadow = '';
-                }, 1000);
-            }
-
-
-            // 功能库功能
-            renderFeatureGrid() {
-                const grid = document.getElementById('featuresGrid');
-                if (!grid) return;
-
-                grid.innerHTML = '';
-
-                this.currentFeatures.forEach((feature, index) => {
-                    const item = document.createElement('div');
-                    item.className = 'icon-item';
-                    item.innerHTML = `
-                        <div class="hologram-icon"></div>
-                        <div class="feature-name">${feature.name}</div>
-                    `;
-
-                    item.addEventListener('click', () => {
-                        this.executeFeature(feature);
-                    });
-
-                    grid.appendChild(item);
-                });
-            }
-
-            executeFeature(feature) {
-                if (feature.link && feature.link.trim() !== '') {
-                    // 检查是否是 HTTP/HTTPS 或 javascript:
-                    const isExternal = feature.link.startsWith('http://') || feature.link.startsWith('https://');
-                    const isScript = feature.link.startsWith('javascript:');
-
-                    if (isExternal) {
-                        window.open(feature.link, '_blank');
-                    } else if (isScript) {
-                        try {
-                            // 执行 JavaScript 代码片段
-                            (new Function(feature.link.substring(11)))();
-                        } catch (e) {
-                            console.error('执行JavaScript出错:', e);
-                            this.addSystemLog(`[JS ERROR] 执行功能时出错: ${e.message}`);
-                        }
-                    } else {
-                         this.addSystemLog(`[ERROR] 功能链接格式不正确: ${feature.name}`);
-                    }
-                }
-            }
-
-            // 功能库配置
-            renderFeatureConfigForm() {
-                const container = document.getElementById('featureConfigContainer');
-                if (!container) return;
-                container.innerHTML = '';
-
-                this.currentFeatures.forEach((feature, index) => {
-                    const featureItem = document.createElement('div');
-                    featureItem.className = 'feature-item';
-                    // 为每个输入框添加唯一的ID或数据属性，方便操作
-                    featureItem.dataset.index = index;
-
-                    featureItem.innerHTML = `
-                        <label>功能名称 #${index + 1}</label>
-                        <input type="text" class="feature-input feature-name" data-index="${index}"
-                               value="${feature.name}" placeholder="${langPack[this.currentLang]['feature.emptyWarning']}">
-                        <input type="text" class="feature-input feature-link" data-index="${index}"
-                               value="${feature.link}" placeholder="${langPack[this.currentLang]['feature.linkWarning']}">
-                        <div class="feature-warning"></div>
-                    `;
-
-                    container.appendChild(featureItem);
-                });
-            }
-
-            saveFeatureConfig() {
-                const featureItems = document.querySelectorAll('.feature-item');
-                const newFeatures = [];
-                let hasError = false;
-                const currentLangPack = langPack[this.currentLang];
-
-                featureItems.forEach((item) => {
-                    const index = item.dataset.index;
-                    const nameInput = item.querySelector('.feature-name');
-                    const linkInput = item.querySelector('.feature-link');
-                    const warning = item.querySelector('.feature-warning');
-                    let isValid = true;
-
-                    // 清除警告
-                    warning.textContent = '';
-                    warning.style.display = 'none';
-
-                    if (!nameInput || !linkInput) return;
-
-
-                    // 检查名称和链接是否为空
-                    if (nameInput.value.trim() === '' || linkInput.value.trim() === '') {
-                        warning.textContent = currentLangPack['feature.emptyWarning'];
-                        warning.style.display = 'block';
-                        isValid = false;
-                    }
-
-                    // 检查链接格式是否符合要求
-                    const linkValue = linkInput.value.trim();
-                    if (linkValue !== '' && !linkValue.startsWith('http') && !linkValue.startsWith('javascript:')) {
-                        warning.textContent = currentLangPack['feature.linkWarning'];
-                        warning.style.display = 'block';
-                        isValid = false;
-                    }
-
-                    if (!isValid) {
-                        hasError = true;
-                    } else {
-                        newFeatures.push({
-                            name: nameInput.value.trim(),
-                            link: linkValue
-                        });
-                    }
-                });
-
-                if (hasError || newFeatures.length !== this.currentFeatures.length) return; // 阻止保存带有错误的数据
-
-                this.currentFeatures = newFeatures;
-                this.saveConfig();
-                this.renderFeatureGrid();
-
-                this.addSystemLog(currentLangPack['feature.saveSuccess']);
-
-                // 显示成功消息 (使用 Toast 组件，需要Toast函数存在)
-                if(typeof this.showToast === 'function') {
-                     this.showToast(currentLangPack['feature.saveSuccess'], 'success');
-                }
-            }
-
-            resetFeatureConfig() {
-                const currentLangPack = langPack[this.currentLang];
-                if (confirm(currentLangPack['feature.resetConfirm'])) {
-                    // 深度拷贝默认配置
-                    this.currentFeatures = defaultFeatures.map(f => ({ ...f }));
-                    this.saveConfig();
-                    this.renderFeatureConfigForm();
-                    this.renderFeatureGrid();
-
-                    this.addSystemLog(currentLangPack['feature.resetSuccess']);
-                     if(typeof this.showToast === 'function') {
-                        this.showToast(currentLangPack['feature.resetSuccess'], 'success');
-                    }
-                }
-            }
-
-            toggleFeatureConfig(headerElement) {
-                const content = document.getElementById('featureConfigContent');
-                if (!content) return;
-                const toggleIcon = headerElement.querySelector('.toggle-icon');
-
-                // 切换类名和图标
-                const isCollapsed = !content.classList.contains('collapsed');
-                content.classList.toggle('collapsed', isCollapsed);
-                toggleIcon.textContent = isCollapsed ? '▶' : '▼';
-            }
-
-            // 工具函数: Toast 通知 (用于成功/失败反馈)
-            showToast(message, type = 'info') {
-                const toast = document.createElement('div');
-                toast.className = `toast toast-${type}`;
-                toast.textContent = message;
-                toast.style.cssText = `
-                    position: fixed;
-                    top: 20px;
-                    right: 20px;
-                    padding: 12px 20px;
-                    background: rgba(10, 26, 47, 0.9); /* 使用背景色 */
-                    border: 1px solid var(--primary-color);
-                    border-radius: 8px;
-                    color: var(--text-color);
-                    z-index: 1000;
-                    backdrop-filter: blur(12px);
-                    box-shadow: 0 5px 20px rgba(0, 247, 255, 0.3);
-                    animation: slideInRight 0.3s ease-out;
-                `;
-
-                document.body.appendChild(toast);
-
-                setTimeout(() => {
-                    toast.remove();
-                }, 3000);
-            }
+        // 栏杆：内外两面
+        for (const sd of [-1, 1]) {
+          const nOut = along ? [sd, 0, 0] : [0, 0, sd];
+          const nIn  = [-nOut[0], 0, -nOut[2]];
+          const hR = 0.95, tR = 0.22;
+          const oIn = sd * (RW - tR), oOut = sd * RW;
+          pushQuad(V, W(p0, oOut, y0 + hR), W(p1, oOut, y1 + hR),
+                      W(p1, oOut, y1), W(p0, oOut, y0), nOut, ZUV, MAT.SOLID, RAIL);
+          pushQuad(V, W(p0, oIn, y0), W(p1, oIn, y1),
+                      W(p1, oIn, y1 + hR), W(p0, oIn, y0 + hR), nIn, ZUV, MAT.SOLID, RAIL);
         }
+      }
+      // 桥墩
+      const mid = (s0 + s1) / 2;
+      for (const off of [-RW * 0.62, RW * 0.62]) {
+        const [px, , pz] = along ? [road.coord + off, 0, mid] : [mid, 0, road.coord + off];
+        pushBox(V, px, yAt(0.5) / 2 - 0.6, pz, 1.5, yAt(0.5) + 1.2, 1.5, MAT.SOLID, RAIL);
+      }
+    }
+  }
+  cityStats.bridges = count;
+  return V;
+}
 
-        // 初始化应用
-        const app = new AngelCrystalApp();
-    </script>
+/* ---------- 水面 ---------- */
+function buildWaterMesh() {
+  const V = [];
+  // 必须和地面一样铺到雾的尽头，否则远处会看到河突然断掉
+  const lim = 1660, step = 6;
+  for (let z = -lim; z < lim; z += step) {
+    const z0 = z, z1 = z + step;
+    const a0 = riverCenterX(z0), a1 = riverCenterX(z1);
+    const y = RIVER.level;
+    pushQuad(V,
+      [a0 - RIVER.halfW, y, z0], [a1 - RIVER.halfW, y, z1],
+      [a1 + RIVER.halfW, y, z1], [a0 + RIVER.halfW, y, z0],
+      [0, 1, 0], [[a0 - RIVER.halfW, z0], [a1 - RIVER.halfW, z1],
+                  [a1 + RIVER.halfW, z1], [a0 + RIVER.halfW, z0]], MAT.WATER);
+  }
+  return V;
+}
 
+/* =========================================================
+   3.5 道路与车流
+   车辆几何每帧重建（和阴影一样写进动态缓冲），这样不用实例化扩展
+   也能让上百辆车各自有颜色、贴着拱桥起伏。
+   ========================================================= */
+const roads = [];
+const cars = [];
+const LANE_OFF = 4.4;                      // 车道中心相对道路中线的偏移
+const ROAD_LIMIT = GRID * BLOCK + 60;      // 车辆循环的活动范围
+
+const CAR_PAINT = [
+  [0.84, 0.19, 0.21], [0.15, 0.33, 0.70], [0.88, 0.89, 0.91], [0.17, 0.18, 0.21],
+  [0.22, 0.50, 0.33], [0.90, 0.70, 0.19], [0.53, 0.23, 0.60], [0.28, 0.58, 0.66],
+  [0.70, 0.72, 0.76], [0.78, 0.43, 0.15],
+];
+
+function buildRoads(seed) {
+  const rnd = mulberry32(seed ^ 0x9E3779B9);
+  roads.length = 0;
+  cars.length = 0;
+
+  for (let k = -GRID; k <= GRID; k++) {
+    roads.push({ axis: 'z', coord: k * BLOCK, spans: findWaterSpans('z', k * BLOCK) });
+    roads.push({ axis: 'x', coord: k * BLOCK, spans: findWaterSpans('x', k * BLOCK) });
+  }
+
+  for (const road of roads) {
+    for (const lane of [-LANE_OFF, LANE_OFF]) {
+      const dir = lane < 0 ? 1 : -1;       // 右侧通行：两条车道方向相反
+      const n = 2;
+      for (let i = 0; i < n; i++) {
+        cars.push({
+          road, lane, dir,
+          s: -ROAD_LIMIT + rnd() * ROAD_LIMIT * 2,
+          speed: 9 + rnd() * 10,
+          col: CAR_PAINT[(rnd() * CAR_PAINT.length) | 0],
+        });
+      }
+    }
+  }
+}
+
+function updateCars(dt) {
+  for (const c of cars) {
+    c.s += c.dir * c.speed * dt;
+    if (c.s > ROAD_LIMIT) c.s = -ROAD_LIMIT;
+    else if (c.s < -ROAD_LIMIT) c.s = ROAD_LIMIT;
+  }
+}
+
+const CAR_MAX_VERTS = 40000;
+const carBuf = new Float32Array(CAR_MAX_VERTS * FLOATS_PER_VERT);
+const carScratch = [];                     // 复用，避免每帧重新分配
+
+function buildCarMesh() {
+  const V = carScratch;
+  V.length = 0;
+  const HEAD = [1.00, 0.95, 0.76];
+  const TAIL = [1.00, 0.15, 0.11];
+  const LEN = 4.4, WID = 1.95;
+
+  for (const c of cars) {
+    const along = c.road.axis === 'z';
+    const off = c.road.coord + c.lane;
+    const x = along ? off : c.s;
+    const z = along ? c.s : off;
+    const y = bridgeHeightAt(c.road.spans, c.s) + 0.64;   // 车身中心高度
+
+    const w = along ? WID : LEN;
+    const d = along ? LEN : WID;
+
+    pushBox(V, x, y, z, w, 1.12, d, MAT.CAR, c.col);
+    // 车厢（比车身暗一点，避免整块死白）
+    const k = 0.40;
+    pushBox(V, x, y + 0.73, z, w * 0.80, 0.62, d * 0.50, MAT.CAR,
+            [c.col[0] * k + 0.05, c.col[1] * k + 0.05, c.col[2] * k + 0.05]);
+
+    // 车灯：车头朝行进方向
+    const F = along ? [0, 0, c.dir] : [c.dir, 0, 0];
+    const hl = LEN / 2 + 0.05;
+    pushBar(V, [x + F[0] * hl, y - 0.1, z + F[2] * hl], F, 0.70, 0.13, MAT.GLOW, HEAD);
+    pushBar(V, [x - F[0] * hl, y - 0.1, z - F[2] * hl], [-F[0], 0, -F[2]], 0.68, 0.12, MAT.GLOW, TAIL);
+  }
+
+  if (V.length > carBuf.length) V.length = carBuf.length;
+  carBuf.set(V);
+  return (V.length / FLOATS_PER_VERT) | 0;
+}
+
+/* 地面：一整块大平板，aUV 直接存世界 xz 供着色器画路网 */
+function buildGroundMesh(extent) {
+  const V = [];
+  pushQuad(V, [-extent, 0, extent], [extent, 0, extent], [extent, 0, -extent], [-extent, 0, -extent],
+           [0, 1, 0], [[-extent, extent], [extent, extent], [extent, -extent], [-extent, -extent]],
+           MAT.GROUND);
+  return V;
+}
+
+/* =========================================================
+   4. 平面投影阴影
+   平行光下，长方体的影子 = 它 8 个角沿光线投到地面的点的凸包。
+   ========================================================= */
+function convexHull(pts) {
+  if (pts.length < 3) return pts;
+  const p = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const cross = (o, a, b) =>
+    (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const lower = [];
+  for (const q of p) {
+    while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], q) <= 0) lower.pop();
+    lower.push(q);
+  }
+  const upper = [];
+  for (let i = p.length - 1; i >= 0; i--) {
+    const q = p[i];
+    while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], q) <= 0) upper.pop();
+    upper.push(q);
+  }
+  lower.pop(); upper.pop();
+  return lower.concat(upper);
+}
+
+const SHADOW_Y = 0.15;          // 略微抬高，避免与地面 z-fighting
+const MAX_SHADOW_VERTS = 120000;
+const shadowData = new Float32Array(MAX_SHADOW_VERTS * 3);
+
+/* 返回实际写入的顶点数。lightDir 是光线传播方向（由太阳指向地面）。 */
+function buildShadows(lightDir) {
+  let n = 0;
+  const ly = lightDir[1];
+  if (ly > -0.10) return 0;                     // 太阳太低，影子会拉到无穷远
+
+  const inv = 1 / -ly;
+  const pts = [];
+  for (const b of shadowCasters) {
+    const hw = b.w / 2, hd = b.d / 2;
+    const x0 = b.x - hw, x1 = b.x + hw;
+    const z0 = b.z - hd, z1 = b.z + hd;
+    const h  = b.h;
+
+    pts.length = 0;
+    for (const X of [x0, x1]) {
+      for (const Z of [z0, z1]) {
+        // 底面四角本来就在 y=0 上
+        pts.push([X, Z]);
+        // 顶面四角沿光线投到 y=0
+        const t = h * inv;
+        pts.push([X + lightDir[0] * t, Z + lightDir[2] * t]);
+      }
+    }
+
+    const hull = convexHull(pts);
+    if (hull.length < 3) continue;
+    for (let i = 1; i + 1 < hull.length; i++) {
+      if (n + 3 > MAX_SHADOW_VERTS) return n;
+      const a = hull[0], c = hull[i], d = hull[i + 1];
+      shadowData[n * 3]     = a[0]; shadowData[n * 3 + 1] = SHADOW_Y; shadowData[n * 3 + 2] = a[1];
+      shadowData[n * 3 + 3] = c[0]; shadowData[n * 3 + 4] = SHADOW_Y; shadowData[n * 3 + 5] = c[1];
+      shadowData[n * 3 + 6] = d[0]; shadowData[n * 3 + 7] = SHADOW_Y; shadowData[n * 3 + 8] = d[1];
+      n += 3;
+    }
+  }
+  return n;
+}
+
+/* =========================================================
+   5. WebGL 初始化
+   ========================================================= */
+function compile(type, src, label) {
+  const s = gl.createShader(type);
+  gl.shaderSource(s, src);
+  gl.compileShader(s);
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+    fatal(label + ' 着色器编译失败：<br><pre style="text-align:left;font-size:12px;white-space:pre-wrap">' +
+          gl.getShaderInfoLog(s) + '</pre>');
+  }
+  return s;
+}
+
+function program(vsId, fsId) {
+  const p = gl.createProgram();
+  gl.attachShader(p, compile(gl.VERTEX_SHADER,   document.getElementById(vsId).textContent, vsId));
+  gl.attachShader(p, compile(gl.FRAGMENT_SHADER, document.getElementById(fsId).textContent, fsId));
+  gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
+    fatal('着色器链接失败：<br><pre style="text-align:left;font-size:12px">' + gl.getProgramInfoLog(p) + '</pre>');
+  }
+  return p;
+}
+
+/* 取出所有 uniform / attribute 位置 */
+function locs(p, uniforms, attribs) {
+  const o = { p, u: {}, a: {} };
+  uniforms.forEach(n => { o.u[n] = gl.getUniformLocation(p, n); });
+  attribs.forEach(n => { o.a[n] = gl.getAttribLocation(p, n); });
+  return o;
+}
+
+const progScene  = locs(program('vs-scene', 'fs-scene'),
+  ['uProj', 'uView', 'uSunDir', 'uSunColor', 'uMoonDir', 'uMoonColor', 'uAmbient',
+   'uWallColor', 'uGlassColor', 'uRoofColor', 'uWindowColor', 'uFogColor', 'uCamPos',
+   'uWaterDeep', 'uMisc', 'uRiver', 'uRiver2'],
+  ['aPos', 'aNrm', 'aUV', 'aCol', 'aMat']);
+
+const progSky    = locs(program('vs-sky', 'fs-sky'),
+  ['uCamRight', 'uCamUp', 'uCamFwd', 'uTanHalf', 'uAspect',
+   'uZenith', 'uHorizon', 'uSunGlowDir', 'uSunGlowColor', 'uNight'],
+  ['aNdc']);
+
+const progShadow = locs(program('vs-shadow', 'fs-shadow'),
+  ['uProj', 'uView', 'uCamPos', 'uFogDensity', 'uStrength'],
+  ['aPos']);
+
+/* ---------- 缓冲 ---------- */
+function makeBuffer(data, dynamic) {
+  const buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, data, dynamic ? gl.DYNAMIC_DRAW : gl.STATIC_DRAW);
+  return buf;
+}
+
+generateCity(20240917);
+buildRoads(20240917);
+
+/* 楼宇 + 地标 + 树木 + 桥梁合并成一个静态网格，一次绘制 */
+const cityMesh   = buildCityMesh();
+{
+  const rnd = mulberry32(0x5EED);
+  buildLandmarks(cityMesh);
+  buildTrees(cityMesh, rnd);
+  buildBridges(cityMesh, roads);
+}
+const groundMesh = buildGroundMesh(1700);
+const waterMesh  = buildWaterMesh();
+const skyQuad    = new Float32Array([-1, -1, 3, -1, -1, 3]);   // 覆盖全屏的大三角形
+
+/* 阴影投射体 = 楼宇 + 地标。别墅和矮房投出的影子又小又淡，
+   数量却占了近一半，直接排除，省下大量凸包计算。 */
+shadowCasters.length = 0;
+for (const b of buildings) if (b.h >= 15) shadowCasters.push(b);
+for (const L of LANDMARKS) if (L.shadow) {
+  shadowCasters.push({ x: L.x, z: L.z, w: L.shadow.w, d: L.shadow.d, h: L.shadow.h });
+}
+
+const cityF32   = new Float32Array(cityMesh);
+const groundF32 = new Float32Array(groundMesh);
+const waterF32  = new Float32Array(waterMesh);
+
+const bufCity   = makeBuffer(cityF32, false);
+const bufGround = makeBuffer(groundF32, false);
+const bufWater  = makeBuffer(waterF32, false);
+const bufSky    = makeBuffer(skyQuad, false);
+const bufShadow = makeBuffer(shadowData, true);
+const bufCars   = makeBuffer(carBuf, true);
+
+const CITY_VERTS   = cityF32.length / FLOATS_PER_VERT;
+const GROUND_VERTS = groundF32.length / FLOATS_PER_VERT;
+const WATER_VERTS  = waterF32.length / FLOATS_PER_VERT;
+
+const STRIDE = FLOATS_PER_VERT * 4;
+
+/* WebGL1 没有 VAO，顶点属性数组是全局状态：切换程序时必须关掉用不到的数组。
+   否则它们仍按上一次设置的指针取数据，一旦越界，整个 draw 会被驱动丢弃。 */
+const ALL_ATTRIBS = [progScene.a.aPos, progScene.a.aNrm, progScene.a.aUV,
+                     progScene.a.aCol, progScene.a.aMat,
+                     progSky.a.aNdc, progShadow.a.aPos].filter(i => i >= 0);
+const ATTRIB_MAX = Math.max(4, ...ALL_ATTRIBS);
+
+function useAttribs(list) {
+  for (let i = 0; i <= ATTRIB_MAX; i++) gl.disableVertexAttribArray(i);
+  for (const i of list) if (i >= 0) gl.enableVertexAttribArray(i);
+}
+
+/* 按场景着色器的顶点布局绑定属性（调用前需先 bindBuffer） */
+function bindSceneAttribs() {
+  gl.vertexAttribPointer(progScene.a.aPos, 3, gl.FLOAT, false, STRIDE, 0);
+  gl.vertexAttribPointer(progScene.a.aNrm, 3, gl.FLOAT, false, STRIDE, 12);
+  gl.vertexAttribPointer(progScene.a.aUV,  2, gl.FLOAT, false, STRIDE, 24);
+  gl.vertexAttribPointer(progScene.a.aCol, 3, gl.FLOAT, false, STRIDE, 32);
+  gl.vertexAttribPointer(progScene.a.aMat, 1, gl.FLOAT, false, STRIDE, 44);
+  useAttribs([progScene.a.aPos, progScene.a.aNrm, progScene.a.aUV,
+              progScene.a.aCol, progScene.a.aMat]);
+}
+
+/* =========================================================
+   6. 昼夜循环
+   ========================================================= */
+const SKY = {
+  dayZenith:   [0.20, 0.44, 0.86], dayHorizon:   [0.70, 0.82, 0.96],
+  duskZenith:  [0.24, 0.26, 0.55], duskHorizon:  [1.00, 0.52, 0.26],
+  nightZenith: [0.010, 0.016, 0.045], nightHorizon: [0.055, 0.075, 0.155],
+};
+const SUN_DAY  = [1.00, 0.96, 0.88];
+const SUN_DUSK = [1.00, 0.58, 0.30];
+const MOON     = [0.34, 0.46, 0.78];
+const MOON_DIR = normalize3([0.38, 0.70, 0.60]);
+
+const TILT = 0.42;    // 太阳轨道的倾斜角
+
+let timeOfDay = 0.70; // 0=午夜 0.25=日出 0.5=正午 0.75=日落
+let timePaused = false;
+const DAY_SECONDS = 150;
+
+function sunDirection(t) {
+  const a = (t - 0.25) * Math.PI * 2;
+  return normalize3([Math.cos(a), Math.sin(a) * Math.cos(TILT), Math.sin(a) * Math.sin(TILT)]);
+}
+
+function computeLighting(t) {
+  const sun = sunDirection(t);          // 全天连续变化，不做任何插值替换
+  const elev = sun[1];
+
+  const day   = smoothstep(-0.06, 0.22, elev);
+  const dusk  = clamp(1 - Math.abs(elev) / 0.30, 0, 1);
+  const night = 1 - day;
+
+  // 太阳强度随仰角平滑升落；落到地平线以下就自然归零
+  const sunPower = smoothstep(-0.10, 0.06, elev);
+  const sunTint  = mix3([1, 1, 1], SUN_DUSK, SUN_DAY, day, dusk);
+  const sunColor = [sunTint[0] * sunPower, sunTint[1] * sunPower, sunTint[2] * sunPower];
+
+  // 月光是一盏固定的冷色补光，只在夜里亮起
+  const moonDir  = MOON_DIR;
+  const moonI    = night * 0.26;
+  const moonColor = [MOON[0] * moonI, MOON[1] * moonI, MOON[2] * moonI];
+
+  const ambient = mix3([0.075, 0.090, 0.165], [0.20, 0.19, 0.24], [0.36, 0.39, 0.45], day, dusk);
+
+  const zenith  = mix3(SKY.nightZenith,  SKY.duskZenith,  SKY.dayZenith,  day, dusk);
+  const horizon = mix3(SKY.nightHorizon, SKY.duskHorizon, SKY.dayHorizon, day, dusk);
+
+  // 太阳落到地平线以下后，光晕改由月亮承担
+  const glowDir = sunPower > 0.15 ? sun : [-moonDir[0], moonDir[1], -moonDir[2]];
+  const glowCol = sunPower > 0.15
+    ? [sunTint[0] * 0.9, sunTint[1] * 0.85, sunTint[2] * 0.8]
+    : [0.6, 0.68, 0.9];
+
+  return { sun, elev, day, dusk, night, sunPower,
+           sunDir: sun, sunColor, moonDir, moonColor,
+           ambient, zenith, horizon, glowDir, glowCol };
+}
+
+/* =========================================================
+   7. 相机
+   ========================================================= */
+const cam = {
+  target: [0, 12, 0],
+  dist: 760,
+  yaw: 0.72,
+  pitch: 0.40,
+  fov: 52 * Math.PI / 180,
+};
+const CAM_DEFAULT = JSON.parse(JSON.stringify(cam));
+let autoTour = false;
+
+function cameraEye() {
+  const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
+  return [
+    cam.target[0] + cam.dist * cp * Math.sin(cam.yaw),
+    cam.target[1] + cam.dist * sp,
+    cam.target[2] + cam.dist * cp * Math.cos(cam.yaw),
+  ];
+}
+
+/* =========================================================
+   8. 输入
+   ========================================================= */
+const keys = Object.create(null);
+let drag = null;
+
+canvas.addEventListener('contextmenu', e => e.preventDefault());
+
+canvas.addEventListener('pointerdown', e => {
+  canvas.setPointerCapture(e.pointerId);
+  drag = { x: e.clientX, y: e.clientY, pan: e.button === 2 || e.shiftKey };
+  canvas.classList.add('dragging');
+});
+
+canvas.addEventListener('pointermove', e => {
+  if (!drag) return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  drag.x = e.clientX; drag.y = e.clientY;
+
+  if (drag.pan) {
+    // 沿相机的右方向 / 前方向（投影到地面）平移焦点
+    const eye = cameraEye();
+    const fwd = normalize3([cam.target[0] - eye[0], 0, cam.target[2] - eye[2]]);
+    const right = normalize3(cross3(fwd, [0, 1, 0]));
+    const k = cam.dist * 0.0016;
+    for (let i = 0; i < 3; i++) cam.target[i] += (-right[i] * dx + fwd[i] * dy) * k;
+    cam.target[1] = clamp(cam.target[1], 0, 160);
+  } else {
+    cam.yaw   -= dx * 0.005;
+    cam.pitch = clamp(cam.pitch + dy * 0.004, 0.02, 1.50);
+  }
+});
+
+const endDrag = () => { drag = null; canvas.classList.remove('dragging'); };
+canvas.addEventListener('pointerup', endDrag);
+canvas.addEventListener('pointercancel', endDrag);
+
+canvas.addEventListener('wheel', e => {
+  e.preventDefault();
+  cam.dist = clamp(cam.dist * Math.exp(e.deltaY * 0.0011), 40, 1500);
+}, { passive: false });
+
+window.addEventListener('keydown', e => {
+  const k = e.key.toLowerCase();
+  keys[k] = true;
+
+  if (k === ' ') { autoTour = !autoTour; e.preventDefault(); }
+  if (k === 't') timePaused = !timePaused;
+  if (k === 'n') timeOfDay = (timeOfDay > 0.25 && timeOfDay < 0.75) ? 0.02 : 0.42;
+  if (k === 'r') {
+    cam.target = CAM_DEFAULT.target.slice();
+    cam.dist = CAM_DEFAULT.dist; cam.yaw = CAM_DEFAULT.yaw; cam.pitch = CAM_DEFAULT.pitch;
+    autoTour = false;
+  }
+  if (['w', 'a', 's', 'd', ' '].includes(k)) e.preventDefault();
+});
+window.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
+window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
+
+function applyKeyboardPan(dt) {
+  let mx = 0, mz = 0;
+  if (keys['w'] || keys['arrowup'])    mz += 1;
+  if (keys['s'] || keys['arrowdown'])  mz -= 1;
+  if (keys['a'] || keys['arrowleft'])  mx -= 1;
+  if (keys['d'] || keys['arrowright']) mx += 1;
+  if (!mx && !mz) return;
+
+  const eye = cameraEye();
+  const fwd = normalize3([cam.target[0] - eye[0], 0, cam.target[2] - eye[2]]);
+  const right = normalize3(cross3(fwd, [0, 1, 0]));
+  const sp = cam.dist * 0.9 * dt;
+  for (let i = 0; i < 3; i++) {
+    cam.target[i] += (right[i] * mx + fwd[i] * mz) * sp;
+  }
+  cam.target[1] = clamp(cam.target[1], 0, 160);
+}
+
+/* =========================================================
+   9. 尺寸
+   ========================================================= */
+const projMat = mat4.create();
+const viewMat = mat4.create();
+let aspect = 1;
+
+function resize() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = Math.max(1, Math.round(canvas.clientWidth  * dpr));
+  const h = Math.max(1, Math.round(canvas.clientHeight * dpr));
+  if (canvas.width !== w || canvas.height !== h) {
+    canvas.width = w; canvas.height = h;
+  }
+  aspect = w / h;
+  gl.viewport(0, 0, w, h);
+}
+window.addEventListener('resize', resize);
+
+/* =========================================================
+   10. 渲染
+   ========================================================= */
+gl.enable(gl.DEPTH_TEST);
+gl.enable(gl.CULL_FACE);
+gl.cullFace(gl.BACK);
+
+const CULL_FACE_ON = () => gl.enable(gl.CULL_FACE);
+
+let shadowVerts = 0;                  // 上一帧阴影顶点数（0 表示需要重算）
+const lastShadowDir = [9, 9, 9];      // 上次生成阴影时的太阳方向
+let shaderTime = 0;                   // 水面波纹用的时间（秒）
+
+function drawSky(L, eye) {
+  const fwd = normalize3([cam.target[0] - eye[0], cam.target[1] - eye[1], cam.target[2] - eye[2]]);
+  const right = normalize3(cross3(fwd, [0, 1, 0]));
+  const up = cross3(right, fwd);
+
+  gl.useProgram(progSky.p);
+  gl.disable(gl.DEPTH_TEST);
+  gl.disable(gl.CULL_FACE);      // 全屏三角形，别被剔除掉
+
+  gl.uniform3fv(progSky.u.uCamRight, right);
+  gl.uniform3fv(progSky.u.uCamUp, up);
+  gl.uniform3fv(progSky.u.uCamFwd, fwd);
+  gl.uniform1f(progSky.u.uTanHalf, Math.tan(cam.fov / 2));
+  gl.uniform1f(progSky.u.uAspect, aspect);
+  gl.uniform3fv(progSky.u.uZenith, L.zenith);
+  gl.uniform3fv(progSky.u.uHorizon, L.horizon);
+  gl.uniform3fv(progSky.u.uSunGlowDir, L.glowDir);
+  gl.uniform3fv(progSky.u.uSunGlowColor, L.glowCol);
+  gl.uniform1f(progSky.u.uNight, L.night);
+
+  gl.bindBuffer(gl.ARRAY_BUFFER, bufSky);
+  gl.vertexAttribPointer(progSky.a.aNdc, 2, gl.FLOAT, false, 0, 0);
+  useAttribs([progSky.a.aNdc]);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+  gl.enable(gl.DEPTH_TEST);
+  CULL_FACE_ON();
+}
+
+/* 统一的场景着色器状态设置 */
+/* 只设置场景着色器的状态并绑定缓冲，不负责绘制 */
+function setSceneState(L, eye, buf) {
+  gl.useProgram(progScene.p);
+  gl.uniformMatrix4fv(progScene.u.uProj, false, projMat);
+  gl.uniformMatrix4fv(progScene.u.uView, false, viewMat);
+  gl.uniform3fv(progScene.u.uSunDir, L.sunDir);
+  gl.uniform3fv(progScene.u.uSunColor, L.sunColor);
+  gl.uniform3fv(progScene.u.uMoonDir, L.moonDir);
+  gl.uniform3fv(progScene.u.uMoonColor, L.moonColor);
+  gl.uniform3fv(progScene.u.uAmbient, L.ambient);
+  gl.uniform3fv(progScene.u.uCamPos, eye);
+  gl.uniform3fv(progScene.u.uWallColor,  [0.33, 0.35, 0.41]);
+  gl.uniform3fv(progScene.u.uGlassColor, [0.26, 0.40, 0.55]);
+  gl.uniform3fv(progScene.u.uRoofColor,  [0.20, 0.21, 0.25]);
+  gl.uniform3fv(progScene.u.uWindowColor,[1.00, 0.86, 0.60]);
+  gl.uniform3fv(progScene.u.uFogColor, L.horizon);
+  gl.uniform3fv(progScene.u.uWaterDeep, [0.020, 0.045, 0.075]);
+  gl.uniform3fv(progScene.u.uMisc, [0.0018, L.night, shaderTime]);
+  gl.uniform4fv(progScene.u.uRiver,  [RIVER.amp, RIVER.freq, RIVER.halfW, RIVER.offset]);
+  gl.uniform4fv(progScene.u.uRiver2, [RIVER.amp2, RIVER.freq2, RIVER.bank, RIVER.level]);
+
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  bindSceneAttribs();
+}
+
+function drawShadows(L, eye) {
+  // 阴影只由太阳产生：强度随太阳仰角增减，太阳落山后自然消失
+  const strength = smoothstep(0.09, 0.30, L.elev) * 0.42 * L.sunPower;
+  if (strength <= 0.01) { shadowVerts = 0; return; }
+
+  // 太阳方向变化很小时直接复用上一帧的缓冲，省掉 700 多次凸包计算
+  const moved = Math.abs(L.sunDir[0] - lastShadowDir[0]) +
+                Math.abs(L.sunDir[1] - lastShadowDir[1]) +
+                Math.abs(L.sunDir[2] - lastShadowDir[2]);
+  if (moved > 0.0025 || shadowVerts === 0) {
+    const lightTravel = [-L.sunDir[0], -L.sunDir[1], -L.sunDir[2]];
+    const n = buildShadows(lightTravel);
+    if (n === 0) { shadowVerts = 0; return; }
+    gl.bindBuffer(gl.ARRAY_BUFFER, bufShadow);
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, shadowData.subarray(0, n * 3));
+    shadowVerts = n;
+    lastShadowDir[0] = L.sunDir[0];
+    lastShadowDir[1] = L.sunDir[1];
+    lastShadowDir[2] = L.sunDir[2];
+  }
+
+  gl.useProgram(progShadow.p);
+  gl.uniformMatrix4fv(progShadow.u.uProj, false, projMat);
+  gl.uniformMatrix4fv(progShadow.u.uView, false, viewMat);
+  gl.uniform3fv(progShadow.u.uCamPos, eye);
+  gl.uniform1f(progShadow.u.uFogDensity, 0.0018);
+  gl.uniform1f(progShadow.u.uStrength, strength);
+
+  gl.bindBuffer(gl.ARRAY_BUFFER, bufShadow);
+  gl.vertexAttribPointer(progShadow.a.aPos, 3, gl.FLOAT, false, 0, 0);
+  useAttribs([progShadow.a.aPos]);
+
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.DST_COLOR, gl.ZERO);   // 正片叠底：dst = dst * src
+  gl.depthMask(false);
+  gl.disable(gl.CULL_FACE);              // 影子是平面多边形，绕序不固定
+  gl.drawArrays(gl.TRIANGLES, 0, shadowVerts);
+  gl.enable(gl.CULL_FACE);
+  gl.depthMask(true);
+  gl.disable(gl.BLEND);
+}
+
+/* =========================================================
+   11. 主循环
+   ========================================================= */
+const elFps = document.getElementById('fps');
+const elCount = document.getElementById('count');
+const elTrees = document.getElementById('trees');
+const elBridges = document.getElementById('bridges');
+const elCars = document.getElementById('cars');
+const elTris = document.getElementById('tris');
+const elClock = document.getElementById('clock');
+const elPhase = document.getElementById('phase');
+
+const elKinds = document.getElementById('kinds');
+elCount.textContent = cityStats.total.toLocaleString();
+elKinds.textContent = BLD_KINDS.map(k => cityStats.kinds[k] || 0).join(' / ');
+elTrees.textContent = cityStats.trees.toLocaleString();
+elBridges.textContent = cityStats.bridges.toLocaleString();
+elCars.textContent = cars.length.toLocaleString();
+const TOTAL_TRIS = Math.round((CITY_VERTS + GROUND_VERTS + WATER_VERTS) / 3);
+elTris.textContent = TOTAL_TRIS.toLocaleString();
+
+function phaseName(t) {
+  if (t < 0.22) return '深夜';
+  if (t < 0.30) return '日出';
+  if (t < 0.44) return '上午';
+  if (t < 0.56) return '正午';
+  if (t < 0.70) return '下午';
+  if (t < 0.80) return '黄昏';
+  return '夜晚';
+}
+
+let last = performance.now();
+let fpsAcc = 0, fpsFrames = 0;
+
+function frame(now) {
+  let dt = (now - last) / 1000;
+  last = now;
+  if (dt > 0.1) dt = 0.1;           // 切标签页回来时不要瞬移
+
+  if (!timePaused) timeOfDay = (timeOfDay + dt / DAY_SECONDS) % 1;
+  shaderTime += dt;
+  updateCars(dt);
+
+  if (autoTour) {
+    cam.yaw += dt * 0.075;
+    cam.pitch = 0.34 + Math.sin(now * 0.00013) * 0.14;
+    cam.dist  = 760 + Math.sin(now * 0.00007) * 190;
+  }
+  applyKeyboardPan(dt);
+
+  resize();
+  const L = computeLighting(timeOfDay);
+  const eye = cameraEye();
+
+  mat4.perspective(projMat, cam.fov, aspect, 2, 5000);
+  mat4.lookAt(viewMat, eye, cam.target, [0, 1, 0]);
+
+  gl.clearColor(L.horizon[0], L.horizon[1], L.horizon[2], 1);
+  gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+  drawSky(L, eye);
+
+  // 地面 / 水面 / 楼宇 / 车流 共用场景着色器，一次设置状态、多次绘制
+  setSceneState(L, eye, bufGround);
+  gl.drawArrays(gl.TRIANGLES, 0, GROUND_VERTS);
+
+  // 水面比地面高 0.18m，用多边形偏移再拉开一点，彻底消除 z-fighting
+  gl.enable(gl.POLYGON_OFFSET_FILL);
+  gl.polygonOffset(-2, -2);
+  gl.bindBuffer(gl.ARRAY_BUFFER, bufWater);
+  bindSceneAttribs();
+  gl.drawArrays(gl.TRIANGLES, 0, WATER_VERTS);
+  gl.disable(gl.POLYGON_OFFSET_FILL);
+
+  setSceneState(L, eye, bufCity);
+  gl.drawArrays(gl.TRIANGLES, 0, CITY_VERTS);
+
+  const carCount = buildCarMesh();
+  if (carCount > 0) {
+    gl.bindBuffer(gl.ARRAY_BUFFER, bufCars);
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, carBuf.subarray(0, carCount * FLOATS_PER_VERT));
+    bindSceneAttribs();
+    gl.drawArrays(gl.TRIANGLES, 0, carCount);
+  }
+
+  drawShadows(L, eye);
+
+  // HUD
+  fpsAcc += dt; fpsFrames++;
+  if (fpsAcc >= 0.5) {
+    elFps.textContent = Math.round(fpsFrames / fpsAcc);
+    fpsAcc = 0; fpsFrames = 0;
+  }
+  const mins = Math.round(timeOfDay * 1440);
+  elClock.textContent = String(Math.floor(mins / 60)).padStart(2, '0') + ':' +
+                        String(mins % 60).padStart(2, '0');
+  elPhase.textContent = phaseName(timeOfDay) + (timePaused ? ' · 已暂停' : '');
+
+  requestAnimationFrame(frame);
+}
+
+resize();
+requestAnimationFrame(frame);
+
+})();
+</script>
 </body>
 </html>
