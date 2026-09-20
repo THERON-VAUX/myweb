@@ -76,6 +76,7 @@
   <div class="row"><span class="k">桥梁</span><span class="v" id="bridges">–</span></div>
   <div class="row"><span class="k">车辆</span><span class="v" id="cars">–</span></div>
   <div class="row"><span class="k">三角形</span><span class="v" id="tris">–</span></div>
+  <div class="row"><span class="k">立交</span><span class="v" id="ics">–</span></div>
   <div id="clock">18:00</div>
   <div id="phase">黄昏</div>
 </div>
@@ -87,8 +88,9 @@
   <kbd>T</kbd> 暂停时间 ·
   <kbd>N</kbd> 昼夜切换 ·
   <kbd>R</kbd> 重置视角<br>
-  <span style="opacity:.62">26×26 街区 · 河道蜿蜒穿过市区 · 拱桥 · 右侧通行车流<br>
-  四座地标：电视塔 / 金字塔 / 穹顶大殿 / 玻璃尖塔 · 外围是坡屋顶别墅区</span>
+  <span style="opacity:.62">30×30 街区 · 河道蜿蜒穿过市区 · 拱桥 · 右侧通行车流<br>
+  四座地标：电视塔 / 金字塔 / 穹顶大殿 / 玻璃尖塔<br>
+  环路以内是主城区，以外是依山而建的坡屋顶别墅区 · 高架快速路与两座立交</span>
 </div>
 
 <div id="err"></div>
@@ -142,7 +144,6 @@ uniform vec3  uMoonColor;
 uniform vec3  uAmbient;
 uniform vec3  uWallColor;
 uniform vec3  uGlassColor;
-uniform vec3  uRoofColor;
 uniform vec3  uWindowColor;
 uniform vec3  uFogColor;
 uniform vec3  uCamPos;
@@ -150,6 +151,7 @@ uniform vec3  uWaterDeep;
 uniform vec3  uMisc;          // x=雾浓度 y=夜晚系数 z=时间
 uniform vec4  uRiver;         // x=主振幅 y=主频率 z=水面半宽 w=偏移
 uniform vec4  uRiver2;        // x=次振幅 y=次频率 z=河岸宽 w=水面高度
+uniform vec4  uCity;          // x=环路半径 y=环路半宽 z=郊区草地强度 w=绿化带宽度
 
 float hash(vec2 p) {
   p = fract(p * vec2(123.34, 456.21));
@@ -235,6 +237,18 @@ void main() {
     // 微小的沥青颗粒感，避免大面积死板
     base *= 0.92 + 0.16 * hash(floor(g * 0.7));
 
+    // 郊区：草地为主，和主城区的沥青形成明确分界
+    float rr = length(g);
+    float lawn = smoothstep(uCity.x - 6.0, uCity.x + 34.0, rr);
+    base = mix(base, vec3(0.105, 0.145, 0.085) * (0.80 + 0.45 * hash(floor(g * 0.35))),
+               lawn * uCity.z);
+
+    // 环路：主城区与郊区的分界大道
+    float ring = 1.0 - smoothstep(uCity.y - 1.2, uCity.y, abs(rr - uCity.x));
+    base = mix(base, vec3(0.105, 0.108, 0.120), ring);
+    float ringLine = ring * step(0.55, fract(g.x * 0.12 + g.y * 0.12));
+    base = mix(base, vec3(0.44, 0.42, 0.30), ringLine * 0.5);
+
     // 河岸：石砌护堤，压掉下方的路面纹理
     float rd = abs(g.x - riverX(g.y));
     float bank = 1.0 - smoothstep(uRiver.z, uRiver.z + uRiver2.z, rd);
@@ -243,7 +257,7 @@ void main() {
 
   } else if (vMat > 0.5) {
     /* ---------- 屋顶 ---------- */
-    base = uRoofColor * (0.80 + 0.45 * hash(floor(vUV * 0.35)));
+    base = uWallColor * 0.62 * vCol * (0.80 + 0.45 * hash(floor(vUV * 0.35)));
 
   } else {
     /* ---------- 外墙 + 窗户 ---------- */
@@ -264,7 +278,7 @@ void main() {
 
     // 白天窗户反射天光
     float glass = win * (1.0 - uMisc.y);
-    base = mix(uWallColor * (0.82 + 0.36 * hash(id * 0.13 + 5.0)), uGlassColor, glass * 0.85);
+    base = mix(uWallColor * vCol * (0.82 + 0.36 * hash(id * 0.13 + 5.0)), uGlassColor, glass * 0.85);
 
     // 越靠近地面越暗，模拟街谷环境光遮蔽
     base *= mix(0.52, 1.0, clamp(vUV.y / 16.0, 0.0, 1.0));
@@ -475,7 +489,7 @@ function mulberry32(a) {
 const BLOCK = 40;        // 街区尺寸（米），与地面着色器中的 40.0 必须一致
 const ROAD  = 0.22;      // 道路占街区的比例
 const LOT   = BLOCK * (1 - ROAD * 2);   // 可建面积 ≈ 22.4m
-const GRID  = 13;        // 每边 2*GRID 个街区（26×26 = 676 块，城市直径约 1040m）
+const GRID  = 15;        // 每边 2*GRID 个街区（30×30 = 900 块，城市直径约 1200m）
 
 const buildings = [];
 const parks = [];          // 空地，用来种树
@@ -486,7 +500,7 @@ let cityStats = { total: 0, tallest: 0, trees: 0, bridges: 0, kinds: {} };
 /* 建筑体量类型 */
 const BLD = { TOWER: 'tower', MID: 'mid', LOW: 'low', VILLA: 'villa' };
 const BLD_KINDS = [BLD.TOWER, BLD.MID, BLD.LOW, BLD.VILLA];
-const VILLA_BELOW = 0.30;  // downtown 低于此值的街区划为别墅区
+const VILLA_BELOW = 0.19;  // downtown 低于此值的街区才划为郊区（只在最外圈）
 
 /* ---------- 河流 ----------
    河道中心线是 z 的函数：x = offset + A·sin(z·f) + B·sin(z·f2)
@@ -514,6 +528,81 @@ function blockTouchesRiver(cx, cz) {
   }
   const m = RIVER.halfW + RIVER.bank + 4;
   return (cx + half) > (lo - m) && (cx - half) < (hi + m);
+}
+
+/* ---------- 地形 ----------
+   市中心与河谷保持平整，越往外越起伏。
+   关键设计：着色器完全不需要知道地形 —— 高度直接烘焙进地面网格的顶点里，
+   所以不存在 JS 与 GLSL 各写一份噪声、结果对不上的风险。 */
+const TERRAIN = {
+  flatR: 300,      // 这个半径内完全平整（主城区）
+  fullR: 1000,     // 到此半径达到最大起伏
+  amp: 54,
+  valley: 110,     // 河谷两侧的平缓带宽度
+};
+/* 郊区起始半径：由 VILLA_BELOW 反推，保证环路、绿化带与别墅区边界永远对齐。
+   生成时用 d = hypot(i+0.5, j+0.5)/GRID 判断 downtown，所以这里把那个 d 解出来。 */
+function suburbRadius() {
+  const target = 1 - VILLA_BELOW;              // 需要的 smoothstep 值
+  let lo = 0, hi = 1;
+  for (let k = 0; k < 50; k++) {               // 二分求 t²(3-2t) = target
+    const t = (lo + hi) / 2;
+    if (t * t * (3 - 2 * t) < target) lo = t; else hi = t;
+  }
+  return ((lo + hi) / 2) * GRID * BLOCK;
+}
+const SUBURB_R = suburbRadius();   // 约 427m，与别墅区边界一致
+const RING_HALF = 15;        // 环路半宽
+const GREEN_BELT = 30;       // 环路两侧的绿化带（不生成建筑）
+
+/* 值噪声：与坐标一一对应，保证城市可复现 */
+function hashNoise(x, y) {
+  const v = Math.sin(x * 127.1 + y * 311.7) * 43758.5453123;
+  return v - Math.floor(v);
+}
+function vnoise(x, y) {
+  const ix = Math.floor(x), iy = Math.floor(y);
+  const fx = x - ix, fy = y - iy;
+  const ux = fx * fx * (3 - 2 * fx), uy = fy * fy * (3 - 2 * fy);
+  const a = hashNoise(ix, iy),     b = hashNoise(ix + 1, iy);
+  const c = hashNoise(ix, iy + 1), d = hashNoise(ix + 1, iy + 1);
+  const top = a + (b - a) * ux, bot = c + (d - c) * ux;
+  return top + (bot - top) * uy;
+}
+
+/* 地形高度（米）。主城区与河谷恒为 0，向外平滑抬升。 */
+function terrainH(x, z) {
+  const r = Math.hypot(x, z);
+  const climb = smoothstep(TERRAIN.flatR, TERRAIN.fullR, r);
+  if (climb <= 0) return 0;
+  const rv = Math.abs(x - riverCenterX(z));
+  const valley = smoothstep(RIVER.halfW + RIVER.bank,
+                            RIVER.halfW + RIVER.bank + TERRAIN.valley, rv);
+  if (valley <= 0) return 0;
+  const n = vnoise(x * 0.0017, z * 0.0017) * 0.68
+          + vnoise(x * 0.0044 + 31.7, z * 0.0044 - 12.3) * 0.32;
+  return TERRAIN.amp * climb * valley * n;
+}
+
+/* 地形法线（中心差分） */
+function terrainNormal(x, z, e) {
+  e = e || 5;
+  const hL = terrainH(x - e, z), hR = terrainH(x + e, z);
+  const hD = terrainH(x, z - e), hU = terrainH(x, z + e);
+  return normalize3([hL - hR, 2 * e, hD - hU]);
+}
+
+/* 环路与河道都要求该处不生成建筑 */
+/* 街区（方块）是否与环路绿化带相交。
+   用「街区到原点的最近/最远距离」精确判断，而不是给半径加一个保守余量 ——
+   后者会把整圈多切掉上百个街区，白白浪费城市面积。 */
+function blockInGreenBelt(cx, cz) {
+  const h = BLOCK / 2;
+  const minR = Math.hypot(Math.max(0, Math.abs(cx) - h), Math.max(0, Math.abs(cz) - h));
+  const maxR = Math.hypot(Math.abs(cx) + h, Math.abs(cz) + h);
+  const inner = SUBURB_R - RING_HALF - GREEN_BELT;
+  const outer = SUBURB_R + RING_HALF + GREEN_BELT;
+  return maxR > inner && minR < outer;
 }
 
 /* ---------- 标志性建筑 ----------
@@ -548,6 +637,12 @@ function generateCity(seed) {
       // 河道穿过这个街区 -> 整个街区让给河流
       if (blockTouchesRiver(bcx, bcz)) continue;
 
+      // 环路绿化带 -> 留空，作为主城区与郊区的分界
+      if (blockInGreenBelt(bcx, bcz)) continue;
+
+      // 立交枢纽范围内 -> 留空给匝道
+      if (inInterchangeZone(bcx, bcz)) continue;
+
       // 到市中心的归一化距离，决定这一带的天际线高度
       const d = Math.hypot(i + 0.5, j + 0.5) / GRID;      // 0 中心 .. ~1.1 边缘
       const downtown = 1 - smoothstep(0.10, 0.95, d);
@@ -555,8 +650,13 @@ function generateCity(seed) {
       // 少量空地当作公园 / 广场
       if (rnd() < 0.08) { parks.push({ x: bcx, z: bcz }); continue; }
 
-      if (downtown < VILLA_BELOW) villaBlock(rnd, bcx, bcz);
-      else                        urbanBlock(rnd, bcx, bcz, downtown);
+      if (downtown < VILLA_BELOW) {
+        // 郊区里也留出一些低层公寓街区，避免清一色别墅
+        if (rnd() < 0.22) urbanBlock(rnd, bcx, bcz, downtown, true);
+        else              villaBlock(rnd, bcx, bcz);
+      } else {
+        urbanBlock(rnd, bcx, bcz, downtown, false);
+      }
     }
   }
 
@@ -568,8 +668,11 @@ function generateCity(seed) {
 
 /* 城区街区：按到市中心的距离决定楼高，再据高度选体量类型。
    高楼做退台 + 冠顶，中层做裙楼，低层做屋顶设备。 */
-function urbanBlock(rnd, bcx, bcz, downtown) {
-  const SPLITS = [[1, 1], [2, 1], [1, 2], [2, 2], [2, 2], [2, 2], [3, 3]];
+function urbanBlock(rnd, bcx, bcz, downtown, suburban) {
+  // 郊区用更少更大的地块，保持低密度
+  const SPLITS = suburban
+    ? [[1, 1], [1, 1], [2, 1], [1, 2]]
+    : [[1, 1], [2, 1], [1, 2], [2, 2], [2, 2], [2, 2], [3, 3]];
   const [nx, nz] = SPLITS[(rnd() * SPLITS.length) | 0];
   const cw = LOT / nx, cd = LOT / nz;
 
@@ -590,13 +693,19 @@ function urbanBlock(rnd, bcx, bcz, downtown) {
       if (downtown > 0.55 && rnd() < 0.06) h *= lerp(1.5, 2.4, rnd());
       h = clamp(h, 10, 250);
 
+      // 郊区只允许低层，绝不出现高楼
+      if (suburban) h = Math.min(h, 19);
+      // 郊区只允许低层，绝不出现高楼
+      if (suburban) h = Math.min(h, 24);
       const kind = h > 66 ? BLD.TOWER : h > 26 ? BLD.MID : BLD.LOW;
       buildings.push({
         x: cx, z: cz, w, d: dp, h, kind,
         setback: kind === BLD.TOWER && rnd() < 0.72,   // 退台
         crown:   kind === BLD.TOWER && rnd() < 0.45,   // 楼顶天线
+        oct:     rnd() < 0.32,                         // 八角塔楼
         podium:  kind === BLD.MID   && rnd() < 0.55,   // 裙楼
         ledge:   rnd() < 0.5,                          // 屋顶女儿墙
+        tint:    facadeTint(rnd),
       });
     }
   }
@@ -605,7 +714,7 @@ function urbanBlock(rnd, bcx, bcz, downtown) {
 /* 别墅区：低层坡屋顶住宅 + 院子。
    一块地放 1~2 栋，尺寸和偏移都受可建范围约束（harness 里有断言）。 */
 function villaBlock(rnd, bcx, bcz) {
-  const two = rnd() < 0.55;
+  const two = rnd() < 0.34;
   const n = two ? 2 : 1;
 
   for (let k = 0; k < n; k++) {
@@ -621,6 +730,7 @@ function villaBlock(rnd, bcx, bcz) {
 
     buildings.push({
       x: cx, z: cz, w, d, h, kind: BLD.VILLA,
+      tint: facadeTint(rnd),
       ridgeZ: d > w,
       chimney: rnd() < 0.7,
       wing: rnd() < 0.55,          // 侧面小耳房
@@ -701,9 +811,11 @@ function pushBox(V, cx, cy, cz, w, h, d, mat, col) {
 }
 
 /* 正 n 边形棱柱，可锥化（r1=0 时即为棱锥）。capTop 决定是否封顶。 */
-function pushPrism(V, cx, cz, yA, yB, rA, rB, sides, mat, col, capTop) {
+function pushPrism(V, cx, cz, yA, yB, rA, rB, sides, mat, col, capTop, uPer) {
   const step = Math.PI * 2 / sides;
   const slope = (rA - rB) / Math.max(yB - yA, 1e-6);   // 侧面法线的竖直分量
+  // uPer=true 时 u 用「沿周长的米数」，窗户才能像方楼一样连续平铺
+  const uSpan = uPer ? 2 * Math.max(rA, rB) * Math.sin(Math.PI / sides) : 1;
   // 某一端半径收到 0 时侧面是三角形，必须走 pushTri，
   // 否则会多出一个零面积的三角形白占顶点。
   for (let i = 0; i < sides; i++) {
@@ -717,13 +829,14 @@ function pushPrism(V, cx, cz, yA, yB, rA, rB, sides, mat, col, capTop) {
     const mx = (c0 + c1) / 2, mz = (s0 + s1) / 2;
     const n = normalize3([mx, slope, mz]);
 
+    const u0 = i * uSpan, u1 = (i + 1) * uSpan;
     if (rB < 1e-6) {
-      pushTri(V, p0, p1, [cx, yB, cz], n, [0, yA], mat, col);
+      pushTri(V, p0, p1, [cx, yB, cz], n, [u0, yA], mat, col);
     } else if (rA < 1e-6) {
-      pushTri(V, [cx, yA, cz], p3, p2, n, [0, yB], mat, col);
+      pushTri(V, [cx, yA, cz], p3, p2, n, [u0, yB], mat, col);
     } else {
       pushQuad(V, p0, p3, p2, p1, n,
-               [[0, yA], [0, yB], [1, yB], [1, yA]], mat, col);
+               [[u0, yA], [u0, yB], [u1, yB], [u1, yA]], mat, col);
     }
   }
   if (capTop && rB > 1e-3) {
@@ -813,72 +926,148 @@ function pushGable(V, cx, cz, y0, w, d, h, mat, col, ridgeZ) {
   }
 }
 
-/* 一栋楼的一段：四面带窗外墙 + 屋顶。拆成函数是为了做退台和裙楼。 */
-function pushTowerBox(V, cx, cz, w, d, y0, y1) {
+/* 一栋楼的一段：四面带窗外墙 + 屋顶。拆成函数是为了做退台和裙楼。
+   y0 是起始标高（地形高度）；墙面会再向下多延伸 SKIRT 米当裙脚，
+   这样建在坡地上的房子不会悬空。 */
+const SKIRT = 3.0;
+function pushTowerBox(V, cx, cz, w, d, y0, y1, tint, oct) {
   const hw = w / 2, hd = d / 2;
+  const b = y0 - SKIRT;
+  const c = tint || WHITE;
+
+  if (oct) {
+    // 切角塔楼：按 x/z 各自的半宽做，窄边方向也不会越界
+    pushChamferBox(V, cx, cz, hw, hd, b, y1, MAT.WALL, c, MAT.ROOF);
+    return;
+  }
+
   const x0 = cx - hw, x1 = cx + hw, z0 = cz - hd, z1 = cz + hd;
-  pushQuad(V, [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1], [0, 0, 1],
-           [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], MAT.WALL);
-  pushQuad(V, [x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0], [0, 0, -1],
-           [[x1, y0], [x0, y0], [x0, y1], [x1, y1]], MAT.WALL);
-  pushQuad(V, [x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [1, 0, 0],
-           [[z1, y0], [z0, y0], [z0, y1], [z1, y1]], MAT.WALL);
-  pushQuad(V, [x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0], [-1, 0, 0],
-           [[z0, y0], [z1, y0], [z1, y1], [z0, y1]], MAT.WALL);
+  pushQuad(V, [x0, b, z1], [x1, b, z1], [x1, y1, z1], [x0, y1, z1], [0, 0, 1],
+           [[x0, b], [x1, b], [x1, y1], [x0, y1]], MAT.WALL, c);
+  pushQuad(V, [x1, b, z0], [x0, b, z0], [x0, y1, z0], [x1, y1, z0], [0, 0, -1],
+           [[x1, b], [x0, b], [x0, y1], [x1, y1]], MAT.WALL, c);
+  pushQuad(V, [x1, b, z1], [x1, b, z0], [x1, y1, z0], [x1, y1, z1], [1, 0, 0],
+           [[z1, b], [z0, b], [z0, y1], [z1, y1]], MAT.WALL, c);
+  pushQuad(V, [x0, b, z0], [x0, b, z1], [x0, y1, z1], [x0, y1, z0], [-1, 0, 0],
+           [[z0, b], [z1, b], [z1, y1], [z0, y1]], MAT.WALL, c);
   pushQuad(V, [x0, y1, z0], [x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [0, 1, 0],
-           [[x0, z0], [x0, z1], [x1, z1], [x1, z0]], MAT.ROOF);
+           [[x0, z0], [x0, z1], [x1, z1], [x1, z0]], MAT.ROOF, c);
 }
 
-/* ---------- 单栋建筑 ---------- */
+/* 切角楼：矩形四角各切掉一块，得到 8 边形截面。
+   rx / rz 分别是 x / z 方向的半宽 —— 不能用单一半径，
+   否则窄边方向会捅出可建范围（这正是之前踩过的坑）。
+   窗户的 u 坐标取「沿周长的米数」，所以切角面上也能正确平铺窗格。 */
+function pushChamferBox(V, cx, cz, rx, rz, yA, yB, mat, col, capMat) {
+  const k = 0.45;
+  const P = [
+    [ rx,     -rz * k], [ rx,      rz * k],
+    [ rx * k,  rz],     [-rx * k,  rz],
+    [-rx,      rz * k], [-rx,     -rz * k],
+    [-rx * k, -rz],     [ rx * k, -rz],
+  ];
+  const n = P.length;
+  const U = [];
+  let u = 0;
+  for (let i = 0; i < n; i++) {
+    U.push(u);
+    const b = P[(i + 1) % n];
+    u += Math.hypot(b[0] - P[i][0], b[1] - P[i][1]);
+  }
+  for (let i = 0; i < n; i++) {
+    const a = P[i], b = P[(i + 1) % n];
+    const mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2;
+    const nv = normalize3([mx / (rx * rx), 0, mz / (rz * rz)]);
+    pushQuad(V, [cx + a[0], yA, cz + a[1]], [cx + a[0], yB, cz + a[1]],
+                [cx + b[0], yB, cz + b[1]], [cx + b[0], yA, cz + b[1]],
+             nv, [[U[i], yA], [U[i], yB], [U[(i+1)%n], yB], [U[(i+1)%n], yA]], mat, col);
+  }
+  if (capMat !== undefined) {
+    for (let i = 1; i + 1 < n; i++) {
+      pushTri(V, [cx + P[0][0], yB, cz + P[0][1]],
+                  [cx + P[i][0], yB, cz + P[i][1]],
+                  [cx + P[i + 1][0], yB, cz + P[i + 1][1]],
+               [0, 1, 0], [0, 0], capMat, col);
+    }
+  }
+}
+
+/* pushPrism 支持按周长铺 UV（uPer=true 时用边长做 u 跨度）。 */
+
+/* 每栋楼一个轻微的外墙色调：一部分偏暖的砖石、一部分偏冷的玻璃，
+   再叠一点明暗，全城就不会是同一个灰。 */
+const FACADE_TINTS = [
+  [1.00, 1.00, 1.00], [1.00, 1.00, 1.00], [1.00, 1.00, 1.00],
+  [1.22, 1.08, 0.92],   // 暖砖
+  [1.10, 1.02, 0.96],
+  [0.86, 0.94, 1.12],   // 冷玻璃
+  [0.92, 0.96, 1.05],
+  [0.80, 0.84, 0.92],   // 深色
+  [1.14, 1.14, 1.16],   // 浅色
+];
+function facadeTint(rnd) {
+  const c = FACADE_TINTS[(rnd() * FACADE_TINTS.length) | 0];
+  const k = 0.90 + rnd() * 0.20;
+  return [c[0] * k, c[1] * k, c[2] * k];
+}
+
+/* ---------- 单栋建筑 ----------
+   所有楼都建在 terrainH() 给出的地面上；墙面再向下延伸 SKIRT 米当裙脚，
+   所以坡地上的房子不会悬空。每栋楼带自己的色调 tint，打破全城一个颜色。 */
 function buildBuilding(V, b) {
   const { x, z, w, d, h } = b;
+  const y0 = terrainH(x, z);
+  const top = y0 + h;
+  const tint = b.tint;
+  const oct = b.oct;
 
   if (b.kind === BLD.VILLA) {
     /* 别墅：主体 + 坡屋顶 + 烟囱 + 可选耳房 */
-    pushTowerBox(V, x, z, w, d, 0, h);
-    pushGable(V, x, z, h, w + 0.7, d + 0.7, Math.min(w, d) * 0.34,
-              MAT.ROOF, [1.15, 0.72, 0.55], b.ridgeZ);      // 暖色瓦顶
+    const ROOF = [1.15, 0.72, 0.55];      // 暖色瓦顶
+    pushTowerBox(V, x, z, w, d, y0, top, tint, false);
+    pushGable(V, x, z, top, w + 0.7, d + 0.7, Math.min(w, d) * 0.34,
+              MAT.ROOF, ROOF, b.ridgeZ);
     if (b.chimney) {
       const along = b.ridgeZ ? [0, d * 0.26] : [w * 0.26, 0];
-      pushBox(V, x + along[0], h + 1.5, z + along[1], 0.85, 2.8, 0.85,
+      pushBox(V, x + along[0], top + 1.5, z + along[1], 0.85, 2.8, 0.85,
               MAT.SOLID, [1.15, 1.05, 0.98]);
     }
     if (b.wing) {
-      // 侧面小耳房，打破方盒子的单调
-      const s = 0.36;
+      const s2 = 0.36;
       const ox = b.ridgeZ ? w * 0.52 : 0;
       const oz = b.ridgeZ ? 0 : d * 0.52;
-      pushTowerBox(V, x + ox, z + oz, w * s, d * s, 0, h * 0.68);
-      pushGable(V, x + ox, z + oz, h * 0.68, w * s + 0.5, d * s + 0.5,
-                Math.min(w, d) * s * 0.34, MAT.ROOF, [1.15, 0.72, 0.55], b.ridgeZ);
+      const wy = terrainH(x + ox, z + oz);
+      const wh = top - wy;                     // 耳房同样从地面起
+      pushTowerBox(V, x + ox, z + oz, w * s2, d * s2, wy, wy + wh * 0.72, tint, false);
+      pushGable(V, x + ox, z + oz, wy + wh * 0.72, w * s2 + 0.5, d * s2 + 0.5,
+                Math.min(w, d) * s2 * 0.34, MAT.ROOF, ROOF, b.ridgeZ);
     }
     return;
   }
 
   if (b.kind === BLD.TOWER) {
-    /* 高层：退台 + 冠顶 + 屋顶天线（带航空障碍灯） */
+    /* 高层：退台 + 冠顶 + 天线（带航空障碍灯） */
     if (b.setback) {
-      const h1 = h * 0.46, h2 = h * 0.78;
-      pushTowerBox(V, x, z, w, d, 0, h1);
-      pushTowerBox(V, x, z, w * 0.76, d * 0.76, h1, h2);
-      pushTowerBox(V, x, z, w * 0.54, d * 0.54, h2, h);
+      const h1 = y0 + h * 0.46, h2 = y0 + h * 0.78;
+      pushTowerBox(V, x, z, w, d, y0, h1, tint, oct);
+      pushTowerBox(V, x, z, w * 0.76, d * 0.76, h1, h2, tint, oct);
+      pushTowerBox(V, x, z, w * 0.54, d * 0.54, h2, top, tint, oct);
       if (b.crown) {
-        // 四棱锥的角在 x/z 两个方向都伸出半径，必须按短边取，否则窄边会捅出楼外
-        pushPrism(V, x, z, h, h + h * 0.10, Math.min(w, d) * 0.30, 0, 4, MAT.SOLID, [1.1, 1.1, 1.15], false);
-        pushPrism(V, x, z, h + h * 0.10, h + h * 0.30, 0.55, 0, 6, MAT.SOLID,
+        const rb = Math.min(w, d) * 0.5;
+        pushPrism(V, x, z, top, top + h * 0.10, rb, 0, 4, MAT.SOLID, [1.1, 1.1, 1.15], false);
+        pushPrism(V, x, z, top + h * 0.10, top + h * 0.30, 0.55, 0, 6, MAT.SOLID,
                   [1.35, 1.35, 1.4], false);
-        pushBox(V, x, h + h * 0.30, z, 1.1, 1.1, 1.1, MAT.GLOW, [1.0, 0.25, 0.2]);
+        pushBox(V, x, top + h * 0.30, z, 1.1, 1.1, 1.1, MAT.GLOW, [1.0, 0.25, 0.2]);
       }
     } else {
-      pushTowerBox(V, x, z, w, d, 0, h);
+      pushTowerBox(V, x, z, w, d, y0, top, tint, oct);
       if (b.crown) {
-        pushPrism(V, x, z, h, h + h * 0.26, Math.min(w, d) * 0.16, 0, 6, MAT.SOLID,
+        pushPrism(V, x, z, top, top + h * 0.26, Math.min(w, d) * 0.16, 0, 6, MAT.SOLID,
                   [1.35, 1.35, 1.4], false);
-        pushBox(V, x, h + h * 0.26, z, 1.1, 1.1, 1.1, MAT.GLOW, [1.0, 0.25, 0.2]);
+        pushBox(V, x, top + h * 0.26, z, 1.1, 1.1, 1.1, MAT.GLOW, [1.0, 0.25, 0.2]);
       }
     }
-    // 屋顶设备
-    pushBox(V, x + w * 0.18, h + 1.4, z - d * 0.18, w * 0.3, 2.8, d * 0.3,
+    pushBox(V, x + w * 0.18, top + 1.4, z - d * 0.18, w * 0.3, 2.8, d * 0.3,
             MAT.SOLID, [0.95, 0.95, 1.0]);
     return;
   }
@@ -886,10 +1075,9 @@ function buildBuilding(V, b) {
   if (b.kind === BLD.MID) {
     /* 中层：裙楼 + 塔身 */
     if (b.podium) {
-      const ph = Math.min(h * 0.3, 9);
-      pushTowerBox(V, x, z, w, d, 0, ph);
-      pushTowerBox(V, x, z, w * 0.68, d * 0.68, ph, h);
-      // 裙楼顶面外圈女儿墙，让退台更清楚
+      const ph = Math.min(h * 0.3, 9) + y0;
+      pushTowerBox(V, x, z, w, d, y0, ph, tint, false);
+      pushTowerBox(V, x, z, w * 0.68, d * 0.68, ph, top, tint, oct);
       if (b.ledge) {
         const t = 0.5;
         pushBox(V, x, ph + t / 2, z - d / 2 + t / 2, w, t, t, MAT.SOLID, [1.05, 1.05, 1.08]);
@@ -898,26 +1086,24 @@ function buildBuilding(V, b) {
         pushBox(V, x + w / 2 - t / 2, ph + t / 2, z, t, t, d, MAT.SOLID, [1.05, 1.05, 1.08]);
       }
     } else {
-      pushTowerBox(V, x, z, w, d, 0, h);
+      pushTowerBox(V, x, z, w, d, y0, top, tint, oct);
     }
-    // 屋顶水箱 / 机房
-    pushBox(V, x - w * 0.2, h + h * 0.035, z + d * 0.2, w * 0.3, h * 0.07 + 1.2, d * 0.3,
+    pushBox(V, x - w * 0.2, top + h * 0.035, z + d * 0.2, w * 0.3, h * 0.07 + 1.2, d * 0.3,
             MAT.SOLID, [1, 1, 1]);
     return;
   }
 
-  /* 低层：方盒 + 屋顶设备 + 檐口 */
-  pushTowerBox(V, x, z, w, d, 0, h);
+  /* 低层：方盒 + 女儿墙 + 屋顶设备 */
+  pushTowerBox(V, x, z, w, d, y0, top, tint, false);
   if (b.ledge && w > 8 && d > 8) {
-    const t = 0.55;
-    const lh = 0.75;
-    pushBox(V, x, h + lh / 2, z - d / 2 + t / 2, w, lh, t, MAT.SOLID, [1.05, 1.05, 1.08]);
-    pushBox(V, x, h + lh / 2, z + d / 2 - t / 2, w, lh, t, MAT.SOLID, [1.05, 1.05, 1.08]);
-    pushBox(V, x - w / 2 + t / 2, h + lh / 2, z, t, lh, d, MAT.SOLID, [1.05, 1.05, 1.08]);
-    pushBox(V, x + w / 2 - t / 2, h + lh / 2, z, t, lh, d, MAT.SOLID, [1.05, 1.05, 1.08]);
+    const t = 0.55, lh = 0.75;
+    pushBox(V, x, top + lh / 2, z - d / 2 + t / 2, w, lh, t, MAT.SOLID, [1.05, 1.05, 1.08]);
+    pushBox(V, x, top + lh / 2, z + d / 2 - t / 2, w, lh, t, MAT.SOLID, [1.05, 1.05, 1.08]);
+    pushBox(V, x - w / 2 + t / 2, top + lh / 2, z, t, lh, d, MAT.SOLID, [1.05, 1.05, 1.08]);
+    pushBox(V, x + w / 2 - t / 2, top + lh / 2, z, t, lh, d, MAT.SOLID, [1.05, 1.05, 1.08]);
   }
   if (w > 9 || d > 9) {
-    pushBox(V, x + w * 0.15, h + 1.1, z - d * 0.15, w * 0.34, 2.2, d * 0.34,
+    pushBox(V, x + w * 0.15, top + 1.1, z - d * 0.15, w * 0.34, 2.2, d * 0.34,
             MAT.SOLID, [0.95, 0.95, 1.0]);
   }
 }
@@ -935,10 +1121,11 @@ const GOLD  = [1.9, 1.42, 0.55];
 function buildLandmarks(V) {
   for (const L of LANDMARKS) {
     const { x, z, type } = L;
+    const gy = terrainH(x, z);   // 地标坐落在自己那块地上
 
     if (type === 'tower') {
       // 电视塔：锥形塔身 -> 观景盘 -> 细颈 -> 针状天线
-      pushPrism(V, x, z, 0, 96, 6.4, 3.6, 8, MAT.SOLID, STONE, false);
+      pushPrism(V, x, z, gy - 3, 96, 6.4, 3.6, 8, MAT.SOLID, STONE, false);
       pushPrism(V, x, z, 96, 104, 5.2, 10.6, 12, MAT.SOLID, STONE, false);
       pushPrism(V, x, z, 104, 116, 10.6, 9.6, 12, MAT.SOLID, [1.05, 1.05, 1.1], true);
       pushPrism(V, x, z, 116, 152, 3.0, 1.9, 8, MAT.SOLID, STONE, false);
@@ -952,17 +1139,17 @@ function buildLandmarks(V) {
     } else if (type === 'pyramid') {
       // 金字塔：四棱锥 + 发光顶
       const r = 9.3, h = 34;
-      pushPrism(V, x, z, 0, h, r, 0, 4, MAT.SOLID, [1.35, 1.28, 1.05], false);
+      pushPrism(V, x, z, gy - 3, h, r, 0, 4, MAT.SOLID, [1.35, 1.28, 1.05], false);
       pushPrism(V, x, z, h - 2.5, h + 2.6, 1.5, 0, 4, MAT.GLOW, GOLD, false);
       // 底座台阶
-      pushPrism(V, x, z, 0, 1.6, r * 1.18, r * 1.12, 4, MAT.SOLID, [0.95, 0.92, 0.86], true);
+      pushPrism(V, x, z, gy - 3, gy + 1.6, r * 1.18, r * 1.12, 4, MAT.SOLID, [0.95, 0.92, 0.86], true);
       L.shadow = { w: r * 2.36, d: r * 2.36, h: h + 3 };
       L.h = h + 3;
 
     } else if (type === 'dome') {
       // 穹顶大殿：环形基座 + 金顶（颜色偏暖，夜里灯带一圈很显眼）
       const ro = LOT / 2 - 0.2, ri = ro - 1.1, drumH = 20;
-      pushPrism(V, x, z, 0, drumH, ro, ri, 16, MAT.SOLID, [1.05, 1.04, 1.02], false);
+      pushPrism(V, x, z, gy - 3, drumH, ro, ri, 16, MAT.SOLID, [1.05, 1.04, 1.02], false);
       pushDome(V, x, z, drumH, ri, 6, 16, MAT.SOLID, [1.30, 0.98, 0.46]);
       // 环形灯带
       pushPrism(V, x, z, drumH + 0.2, drumH + 1.6, ri + 0.05, ri + 0.05, 16,
@@ -973,8 +1160,8 @@ function buildLandmarks(V) {
     } else if (type === 'spire') {
       // 玻璃尖塔：锥形幕墙楼（带窗）+ 发光冠
       const h = 210, rb = 11.0;
-      pushPrism(V, x, z, 0, h * 0.72, rb, 7.4, 4, MAT.WALL, [1, 1, 1], false);
-      pushPrism(V, x, z, h * 0.72, h, 7.4, 1.2, 4, MAT.WALL, [1, 1, 1], false);
+      pushPrism(V, x, z, gy - 3, h * 0.72, rb, 7.4, 4, MAT.WALL, [1, 1, 1], false, true);
+      pushPrism(V, x, z, h * 0.72, h, 7.4, 1.2, 4, MAT.WALL, [1, 1, 1], false, true);
       pushPrism(V, x, z, h, h + 16, 1.6, 0, 6, MAT.GLOW, [1.0, 0.86, 0.5], false);
       pushPrism(V, x, z, h * 0.70, h * 0.73, 11.0, 8.4, 4, MAT.GLOW, [0.6, 0.85, 1.0], false);
       L.shadow = { w: rb * 2, d: rb * 2, h: h + 16 };
@@ -988,14 +1175,15 @@ function buildLandmarks(V) {
    院子里用「小树」（单锥，便宜），公园和河岸用「大树」（双锥，有体积感）。 */
 function pushTree(V, x, z, h, r, rnd, small) {
   const TRUNK = [0.42, 0.31, 0.21];
-  pushBox(V, x, h * 0.30, z, 0.7, h * 0.6, 0.7, MAT.FOLIAGE, TRUNK);
+  const y0 = terrainH(x, z);
+  pushBox(V, x, y0 + h * 0.30, z, 0.7, h * 0.6 + 1.5, 0.7, MAT.FOLIAGE, TRUNK);
   const g = 0.62 + rnd() * 0.45;
   const green = [g * 0.42, g * 0.86, g * 0.48];
   if (small) {
-    pushPrism(V, x, z, h * 0.42, h * 1.15, r, 0, 5, MAT.FOLIAGE, green, false);
+    pushPrism(V, x, z, y0 + h * 0.42, y0 + h * 1.15, r, 0, 5, MAT.FOLIAGE, green, false);
   } else {
-    pushPrism(V, x, z, h * 0.45, h * 0.92, r, r * 0.35, 6, MAT.FOLIAGE, green, true);
-    pushPrism(V, x, z, h * 0.80, h * 1.25, r * 0.72, 0, 6, MAT.FOLIAGE,
+    pushPrism(V, x, z, y0 + h * 0.45, y0 + h * 0.92, r, r * 0.35, 6, MAT.FOLIAGE, green, true);
+    pushPrism(V, x, z, y0 + h * 0.80, y0 + h * 1.25, r * 0.72, 0, 6, MAT.FOLIAGE,
               [green[0] * 1.14, green[1] * 1.14, green[2] * 1.14], false);
   }
 }
@@ -1028,6 +1216,15 @@ function buildTrees(V, rnd) {
     }
   }
 
+  // 环路两侧的绿化带：这一圈是主城区与郊区的分界
+  for (let a = 0; a < Math.PI * 2; a += 0.026) {
+    for (const rad of [SUBURB_R - RING_HALF - 9, SUBURB_R + RING_HALF + 9]) {
+      const x = Math.cos(a) * rad, z = Math.sin(a) * rad;
+      if (Math.abs(x) > GRID * BLOCK + 60 || Math.abs(z) > GRID * BLOCK + 60) continue;
+      spots.push([x + (rnd() - 0.5) * 5, z + (rnd() - 0.5) * 5, 1]);
+    }
+  }
+
   for (const [x, z, big] of spots) {
     const h = big ? 5.5 + rnd() * 5.5 : 3.6 + rnd() * 2.6;
     const r = h * (big ? 0.30 + rnd() * 0.10 : 0.26 + rnd() * 0.08);
@@ -1035,6 +1232,167 @@ function buildTrees(V, rnd) {
   }
   cityStats.trees = spots.length;
   return V;
+}
+
+/* ---------- 高架快速路与立交枢纽 ----------
+   快速路沿既有道路走廊架起，不额外占地；立交处四条环形匝道 + 四条定向匝道
+   把高架和地面道路连起来。匝道沿参数曲线扫出带状桥面，桥墩落到地形高度。 */
+const EXPRESS = {
+  coord: 0,           // 沿 z 方向，位于 x=0 的既有道路走廊上
+  deckY: 15.5,        // 桥面标高
+  halfW: 8.6,          // 必须 ≤ 道路半宽 8.8，否则会切进两侧街区
+  reach: 620,         // 南北延伸范围
+  seg: 8,             // 每段长度
+};
+const INTERCHANGES = [
+  { x: 0, z:  168, type: 'clover'  },   // 四叶草：4 环形 + 4 定向匝道
+  { x: 0, z: -252, type: 'diamond' },   // 菱形：4 定向匝道
+];
+const IC_CLEAR = { clover: 116, diamond: 100 };   // 各型立交的留空半径
+
+function inInterchangeZone(cx, cz) {
+  const h = BLOCK / 2;
+  for (const ic of INTERCHANGES) {
+    const dx = Math.max(0, Math.abs(cx - ic.x) - h);
+    const dz = Math.max(0, Math.abs(cz - ic.z) - h);
+    if (Math.hypot(dx, dz) < IC_CLEAR[ic.type]) return true;
+  }
+  return false;
+}
+
+const RAMP_HALF = 4.6;                  // 匝道半宽
+const RAMP_TH   = 1.1;                  // 匝道厚度
+const DECK_COL  = [1.14, 1.12, 1.09];
+const RAIL_COL  = [0.90, 0.88, 0.86];
+
+/* 沿参数曲线 pt(t)->[x,y,z] 扫出一条带状桥面（含腹板、护栏、桥墩） */
+function pushRamp(V, pt, seg, pierEvery) {
+  const P = [], T = [];
+  for (let i = 0; i <= seg; i++) {
+    const t = i / seg;
+    const p = pt(t);
+    const q = pt(Math.min(1, t + 0.004));
+    const r = pt(Math.max(0, t - 0.004));
+    let dx = q[0] - r[0], dz = q[2] - r[2];
+    const L = Math.hypot(dx, dz) || 1;
+    P.push(p); T.push([dx / L, dz / L]);
+  }
+  const RH = 0.95, RT = 0.26;           // 护栏高 / 厚
+
+  for (let i = 0; i < seg; i++) {
+    const a = P[i], b = P[i + 1];
+    const na = [T[i][1], -T[i][0]], nb = [T[i + 1][1], -T[i + 1][0]];
+    const pt4 = (p, n, s, y) => [p[0] + n[0] * s, y, p[2] + n[1] * s];
+
+    const A0 = pt4(a, na,  RAMP_HALF, a[1]), A1 = pt4(a, na, -RAMP_HALF, a[1]);
+    const B0 = pt4(b, nb,  RAMP_HALF, b[1]), B1 = pt4(b, nb, -RAMP_HALF, b[1]);
+
+    // 桥面
+    pushQuad(V, A0, B0, B1, A1, [0, 1, 0], ZUV, MAT.SOLID, DECK_COL);
+    // 两侧腹板
+    pushQuad(V, A0, B0, [B0[0], B0[1] - RAMP_TH, B0[2]], [A0[0], A0[1] - RAMP_TH, A0[2]],
+             [na[0], 0, na[1]], ZUV, MAT.SOLID, RAIL_COL);
+    pushQuad(V, [A1[0], A1[1] - RAMP_TH, A1[2]], [B1[0], B1[1] - RAMP_TH, B1[2]], B1, A1,
+             [-na[0], 0, -na[1]], ZUV, MAT.SOLID, RAIL_COL);
+    // 护栏内外两面
+    for (const sd of [1, -1]) {
+      const n = [na[0] * sd, 0, na[1] * sd];
+      const oOut = sd * RAMP_HALF, oIn = sd * (RAMP_HALF - RT);
+      pushQuad(V, pt4(a, na, oOut, a[1] + RH), pt4(b, nb, oOut, b[1] + RH),
+                  pt4(b, nb, oOut, b[1]),      pt4(a, na, oOut, a[1]), n, ZUV, MAT.SOLID, RAIL_COL);
+      pushQuad(V, pt4(a, na, oIn, a[1]),       pt4(b, nb, oIn, b[1]),
+                  pt4(b, nb, oIn, b[1] + RH),  pt4(a, na, oIn, a[1] + RH),
+               [-n[0], 0, -n[2]], ZUV, MAT.SOLID, RAIL_COL);
+    }
+    // 桥墩：落到地形
+    if (pierEvery && i % pierEvery === 0 && a[1] > 2.5) {
+      const gy = terrainH(a[0], a[2]);
+      const hgt = a[1] - RAMP_TH - gy;
+      if (hgt > 1.5) pushBox(V, a[0], gy + hgt / 2, a[2], 2.0, hgt, 2.0, MAT.SOLID, RAIL_COL);
+    }
+  }
+}
+
+/* 高架桥面：沿两轴之一铺一条宽路，带护栏和桥墩 */
+function buildExpressway(V) {
+  const { coord, deckY, halfW, reach, seg } = EXPRESS;
+  for (let z = -reach; z < reach; z += seg) {
+    const z0 = z, z1 = Math.min(z + seg, reach);
+    const W = (zz, off, y) => [coord + off, y, zz];
+    pushQuad(V, W(z0, -halfW, deckY), W(z1, -halfW, deckY),
+                W(z1,  halfW, deckY), W(z0,  halfW, deckY), [0, 1, 0], ZUV, MAT.SOLID, DECK_COL);
+    for (const sd of [-1, 1]) {
+      pushQuad(V, W(z0, sd * halfW, deckY), W(z1, sd * halfW, deckY),
+                  W(z1, sd * halfW, deckY - 2.2), W(z0, sd * halfW, deckY - 2.2),
+               [sd, 0, 0], ZUV, MAT.SOLID, RAIL_COL);
+    }
+    // 中央分隔带护栏
+    for (const sd of [-1, 1]) {
+      pushQuad(V, W(z0, sd * 0.7, deckY + 1.1), W(z1, sd * 0.7, deckY + 1.1),
+                  W(z1, sd * 0.7, deckY),       W(z0, sd * 0.7, deckY),
+               [sd, 0, 0], ZUV, MAT.SOLID, [1.0, 0.98, 0.95]);
+    }
+    // 外侧防撞墙
+    for (const sd of [-1, 1]) {
+      const xo = sd * halfW;
+      pushQuad(V, W(z0, xo, deckY + 1.0), W(z1, xo, deckY + 1.0),
+                  W(z1, xo, deckY),       W(z0, xo, deckY),
+               [sd, 0, 0], ZUV, MAT.SOLID, [1.05, 1.03, 1.0]);
+      pushQuad(V, W(z0, xo - sd * 0.35, deckY), W(z1, xo - sd * 0.35, deckY),
+                  W(z1, xo - sd * 0.35, deckY + 1.0), W(z0, xo - sd * 0.35, deckY + 1.0),
+               [-sd, 0, 0], ZUV, MAT.SOLID, [1.05, 1.03, 1.0]);
+    }
+  }
+  // 桥墩
+  for (let z = -reach + 14; z < reach; z += 28) {
+    const gy = terrainH(coord, z);
+    const hgt = deckY - 2.2 - gy;
+    if (hgt > 2) {
+      for (const off of [-halfW * 0.42, halfW * 0.42]) {
+        pushBox(V, coord + off, gy + hgt / 2, z, 2.6, hgt, 2.6, MAT.SOLID, [0.86, 0.85, 0.84]);
+      }
+      // 盖梁
+      pushBox(V, coord, deckY - 2.2 - 0.6, z, halfW * 1.7, 1.2, 2.2, MAT.SOLID, [0.88, 0.87, 0.86]);
+    }
+  }
+}
+
+/* 一个立交枢纽 */
+function buildInterchange(V, ic) {
+  const H = EXPRESS.deckY;
+
+  if (ic.type === 'clover') {
+    // 四个象限各一条 270° 环形匝道：从地面道路盘旋爬升到高架
+    const R = 36, CX = 6 + R, CZ = 10 + R;
+    for (const sx of [1, -1]) {
+      for (const sz of [1, -1]) {
+        const cx = ic.x + sx * CX, cz = ic.z + sz * CZ;
+        const dir = sx * sz;                       // 盘旋方向
+        const start = sz > 0 ? -Math.PI / 2 : Math.PI / 2;
+        const a0 = start, a1 = start + dir * (Math.PI * 1.5);
+        const pt = (t) => {
+          const a = lerp(a0, a1, t);
+          const y = lerp(0.4, H, t * t * (3 - 2 * t));
+          return [cx + Math.cos(a) * R, y, cz + Math.sin(a) * R];
+        };
+        pushRamp(V, pt, 34, 7);
+      }
+    }
+  }
+
+  // 定向匝道：从地面道路斜向汇入高架（菱形立交只有这个）
+  const DIAG = 82;
+  for (const sx of [1, -1]) {
+    for (const sz of [1, -1]) {
+      const pt = (t) => {
+        const x = ic.x + sx * lerp(DIAG, EXPRESS.halfW - RAMP_HALF, t);
+        const z = ic.z + sz * lerp(EXPRESS.halfW + RAMP_HALF + 30, DIAG, t);
+        const y = lerp(0.4, H, t * t * (3 - 2 * t));
+        return [x, y, z];
+      };
+      pushRamp(V, pt, 20, 6);
+    }
+  }
 }
 
 /* ---------- 桥梁 ---------- */
@@ -1172,15 +1530,23 @@ function buildRoads(seed) {
     roads.push({ axis: 'x', coord: k * BLOCK, spans: findWaterSpans('x', k * BLOCK) });
   }
 
+  // 高架快速路：四条车道，桥面标高固定，不受地面桥梁影响
+  roads.push({
+    axis: 'z', coord: EXPRESS.coord, spans: [], deckY: EXPRESS.deckY,
+    lanes: [-6.2, -2.1, 2.1, 6.2], fast: true,
+    limit: EXPRESS.reach,
+  });
+
   for (const road of roads) {
-    for (const lane of [-LANE_OFF, LANE_OFF]) {
-      const dir = lane < 0 ? 1 : -1;       // 右侧通行：两条车道方向相反
-      const n = 2;
-      for (let i = 0; i < n; i++) {
+    const lanes = road.lanes || [-LANE_OFF, LANE_OFF];
+    for (const lane of lanes) {
+      const dir = lane < 0 ? 1 : -1;       // 右侧通行
+      for (let i = 0; i < 2; i++) {
         cars.push({
           road, lane, dir,
-          s: -ROAD_LIMIT + rnd() * ROAD_LIMIT * 2,
-          speed: 9 + rnd() * 10,
+          s: -(road.limit || ROAD_LIMIT) + rnd() * (road.limit || ROAD_LIMIT) * 2,
+          // 高架上车少、跑得快
+          speed: road.fast ? 26 + rnd() * 14 : 9 + rnd() * 10,
           col: CAR_PAINT[(rnd() * CAR_PAINT.length) | 0],
         });
       }
@@ -1190,9 +1556,10 @@ function buildRoads(seed) {
 
 function updateCars(dt) {
   for (const c of cars) {
+    const lim = c.road.limit || ROAD_LIMIT;
     c.s += c.dir * c.speed * dt;
-    if (c.s > ROAD_LIMIT) c.s = -ROAD_LIMIT;
-    else if (c.s < -ROAD_LIMIT) c.s = ROAD_LIMIT;
+    if (c.s > lim) c.s = -lim;
+    else if (c.s < -lim) c.s = lim;
   }
 }
 
@@ -1212,7 +1579,10 @@ function buildCarMesh() {
     const off = c.road.coord + c.lane;
     const x = along ? off : c.s;
     const z = along ? c.s : off;
-    const y = bridgeHeightAt(c.road.spans, c.s) + 0.64;   // 车身中心高度
+    // 车身中心高度 = 地形 / 高架桥面 + 拱桥起伏
+    const baseY = c.road.deckY !== undefined ? c.road.deckY
+                                             : terrainH(x, z);
+    const y = baseY + bridgeHeightAt(c.road.spans, c.s) + 0.64;
 
     const w = along ? WID : LEN;
     const d = along ? LEN : WID;
@@ -1235,12 +1605,38 @@ function buildCarMesh() {
   return (V.length / FLOATS_PER_VERT) | 0;
 }
 
-/* 地面：一整块大平板，aUV 直接存世界 xz 供着色器画路网 */
-function buildGroundMesh(extent) {
+/* 地面：贴合地形的网格。采样点按 t·(a+(1-a)t²) 分布 —— 中心密、边缘疏，
+   这样主城区有足够精度，而被雾吞掉的远郊可以用很大的格子。
+   aUV 直接存世界 xz，供着色器画路网、河岸和环路。 */
+function buildGroundMesh(extent, N, centerFrac) {
   const V = [];
-  pushQuad(V, [-extent, 0, extent], [extent, 0, extent], [extent, 0, -extent], [-extent, 0, -extent],
-           [0, 1, 0], [[-extent, extent], [extent, extent], [extent, -extent], [-extent, -extent]],
-           MAT.GROUND);
+  const xs = new Float64Array(N + 1);
+  for (let i = 0; i <= N; i++) {
+    const t = (i / N) * 2 - 1;
+    xs[i] = extent * t * (centerFrac + (1 - centerFrac) * t * t);
+  }
+  // 预计算高度与法线，避免每条边重复求值
+  const H = new Float64Array((N + 1) * (N + 1));
+  const NR = new Float32Array((N + 1) * (N + 1) * 3);
+  for (let j = 0; j <= N; j++) {
+    for (let i = 0; i <= N; i++) {
+      const x = xs[i], z = xs[j], k = j * (N + 1) + i;
+      H[k] = terrainH(x, z);
+      const n = terrainNormal(x, z);
+      NR[k * 3] = n[0]; NR[k * 3 + 1] = n[1]; NR[k * 3 + 2] = n[2];
+    }
+  }
+  const emit = (i, j) => {
+    const k = j * (N + 1) + i, x = xs[i], z = xs[j];
+    V.push(x, H[k], z, NR[k * 3], NR[k * 3 + 1], NR[k * 3 + 2],
+           x, z, 1, 1, 1, MAT.GROUND);
+  };
+  for (let j = 0; j < N; j++) {
+    for (let i = 0; i < N; i++) {
+      emit(i, j); emit(i, j + 1); emit(i + 1, j + 1);   // 从上方看逆时针
+      emit(i, j); emit(i + 1, j + 1); emit(i + 1, j);
+    }
+  }
   return V;
 }
 
@@ -1268,7 +1664,7 @@ function convexHull(pts) {
   return lower.concat(upper);
 }
 
-const SHADOW_Y = 0.15;          // 略微抬高，避免与地面 z-fighting
+const SHADOW_Y = 0.22;          // 略微抬高，避免与地面 z-fighting
 const MAX_SHADOW_VERTS = 120000;
 const shadowData = new Float32Array(MAX_SHADOW_VERTS * 3);
 
@@ -1301,10 +1697,11 @@ function buildShadows(lightDir) {
     if (hull.length < 3) continue;
     for (let i = 1; i + 1 < hull.length; i++) {
       if (n + 3 > MAX_SHADOW_VERTS) return n;
+      // 每个顶点各自贴合地形高度，影子就会顺着坡面铺开而不是插进山里
       const a = hull[0], c = hull[i], d = hull[i + 1];
-      shadowData[n * 3]     = a[0]; shadowData[n * 3 + 1] = SHADOW_Y; shadowData[n * 3 + 2] = a[1];
-      shadowData[n * 3 + 3] = c[0]; shadowData[n * 3 + 4] = SHADOW_Y; shadowData[n * 3 + 5] = c[1];
-      shadowData[n * 3 + 6] = d[0]; shadowData[n * 3 + 7] = SHADOW_Y; shadowData[n * 3 + 8] = d[1];
+      shadowData[n * 3]     = a[0]; shadowData[n * 3 + 1] = terrainH(a[0], a[1]) + SHADOW_Y; shadowData[n * 3 + 2] = a[1];
+      shadowData[n * 3 + 3] = c[0]; shadowData[n * 3 + 4] = terrainH(c[0], c[1]) + SHADOW_Y; shadowData[n * 3 + 5] = c[1];
+      shadowData[n * 3 + 6] = d[0]; shadowData[n * 3 + 7] = terrainH(d[0], d[1]) + SHADOW_Y; shadowData[n * 3 + 8] = d[1];
       n += 3;
     }
   }
@@ -1346,8 +1743,8 @@ function locs(p, uniforms, attribs) {
 
 const progScene  = locs(program('vs-scene', 'fs-scene'),
   ['uProj', 'uView', 'uSunDir', 'uSunColor', 'uMoonDir', 'uMoonColor', 'uAmbient',
-   'uWallColor', 'uGlassColor', 'uRoofColor', 'uWindowColor', 'uFogColor', 'uCamPos',
-   'uWaterDeep', 'uMisc', 'uRiver', 'uRiver2'],
+   'uWallColor', 'uGlassColor', 'uWindowColor', 'uFogColor', 'uCamPos',
+   'uWaterDeep', 'uMisc', 'uRiver', 'uRiver2', 'uCity'],
   ['aPos', 'aNrm', 'aUV', 'aCol', 'aMat']);
 
 const progSky    = locs(program('vs-sky', 'fs-sky'),
@@ -1377,8 +1774,10 @@ const cityMesh   = buildCityMesh();
   buildLandmarks(cityMesh);
   buildTrees(cityMesh, rnd);
   buildBridges(cityMesh, roads);
+  buildExpressway(cityMesh);
+  for (const ic of INTERCHANGES) buildInterchange(cityMesh, ic);
 }
-const groundMesh = buildGroundMesh(1700);
+const groundMesh = buildGroundMesh(1600, 120, 0.30);
 const waterMesh  = buildWaterMesh();
 const skyQuad    = new Float32Array([-1, -1, 3, -1, -1, 3]);   // 覆盖全屏的大三角形
 
@@ -1493,7 +1892,7 @@ function computeLighting(t) {
    ========================================================= */
 const cam = {
   target: [0, 12, 0],
-  dist: 760,
+  dist: 860,
   yaw: 0.72,
   pitch: 0.40,
   fov: 52 * Math.PI / 180,
@@ -1662,13 +2061,13 @@ function setSceneState(L, eye, buf) {
   gl.uniform3fv(progScene.u.uCamPos, eye);
   gl.uniform3fv(progScene.u.uWallColor,  [0.33, 0.35, 0.41]);
   gl.uniform3fv(progScene.u.uGlassColor, [0.26, 0.40, 0.55]);
-  gl.uniform3fv(progScene.u.uRoofColor,  [0.20, 0.21, 0.25]);
   gl.uniform3fv(progScene.u.uWindowColor,[1.00, 0.86, 0.60]);
   gl.uniform3fv(progScene.u.uFogColor, L.horizon);
   gl.uniform3fv(progScene.u.uWaterDeep, [0.020, 0.045, 0.075]);
   gl.uniform3fv(progScene.u.uMisc, [0.0018, L.night, shaderTime]);
   gl.uniform4fv(progScene.u.uRiver,  [RIVER.amp, RIVER.freq, RIVER.halfW, RIVER.offset]);
   gl.uniform4fv(progScene.u.uRiver2, [RIVER.amp2, RIVER.freq2, RIVER.bank, RIVER.level]);
+  gl.uniform4fv(progScene.u.uCity,   [SUBURB_R, RING_HALF, 0.80, GREEN_BELT]);
 
   gl.bindBuffer(gl.ARRAY_BUFFER, buf);
   bindSceneAttribs();
@@ -1729,11 +2128,13 @@ const elClock = document.getElementById('clock');
 const elPhase = document.getElementById('phase');
 
 const elKinds = document.getElementById('kinds');
+const elIcs = document.getElementById('ics');
 elCount.textContent = cityStats.total.toLocaleString();
 elKinds.textContent = BLD_KINDS.map(k => cityStats.kinds[k] || 0).join(' / ');
 elTrees.textContent = cityStats.trees.toLocaleString();
 elBridges.textContent = cityStats.bridges.toLocaleString();
 elCars.textContent = cars.length.toLocaleString();
+elIcs.textContent = INTERCHANGES.length + ' 座';
 const TOTAL_TRIS = Math.round((CITY_VERTS + GROUND_VERTS + WATER_VERTS) / 3);
 elTris.textContent = TOTAL_TRIS.toLocaleString();
 
@@ -1762,7 +2163,7 @@ function frame(now) {
   if (autoTour) {
     cam.yaw += dt * 0.075;
     cam.pitch = 0.34 + Math.sin(now * 0.00013) * 0.14;
-    cam.dist  = 760 + Math.sin(now * 0.00007) * 190;
+    cam.dist  = 860 + Math.sin(now * 0.00007) * 210;
   }
   applyKeyboardPan(dt);
 
