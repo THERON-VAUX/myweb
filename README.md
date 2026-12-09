@@ -4,7 +4,7 @@
 [![GitHub Stars](https://img.shields.io/github/stars/THERON-VAUX/myweb?style=social)](https://github.com/THERON-VAUX/myweb/stargazers)
 <img width="1889" height="1076" alt="图片" src="https://github.com/user-attachments/assets/07a222e4-8194-469c-8709-7026531ce0d1" />
 
-更多详情见[wiki](https://github.com/THEARCWORLD/Aurora-Angel/wiki)
+更多详情见[wiki](https://github.com/THERON-VAUX/myweb/wiki)
 
 ### 语言
 
